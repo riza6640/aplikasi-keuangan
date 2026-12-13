@@ -1,0 +1,404 @@
+const URL_API = "https://script.google.com/macros/s/AKfycbzQihhZz_ALQDT2mCm_0hTSp6dtcqZ1_jM_VzHKqsYFBI89PKr1U5FNjctEgMwyzx7U/exec";
+const PIN_RAHASIA = '1234'; 
+const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+let showAllTransaksi = false;
+let keranjang = []; 
+
+function toggleTheme() {
+  document.body.classList.toggle('dark-mode');
+  const isDark = document.body.classList.contains('dark-mode');
+  document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+  localStorage.setItem('warung_theme', isDark ? 'dark' : 'light');
+}
+
+if (localStorage.getItem('warung_theme') === 'dark') {
+  document.body.classList.add('dark-mode');
+  document.getElementById('themeToggle').textContent = '☀️';
+}
+
+window.onload = function() {
+  document.getElementById('tglTransaksi').valueAsDate = new Date();
+  inisialisasiDropdownRekap();
+
+  if (sessionStorage.getItem('warung_logged_in') === 'true') {
+    tampilkanAplikasi();
+  } else {
+    document.getElementById('pinInput').focus();
+  }
+};
+
+function inisialisasiDropdownRekap() {
+  const selBulan = document.getElementById('rekapBulan');
+  const selTahun = document.getElementById('rekapTahun');
+  const now = new Date();
+  selBulan.innerHTML = NAMA_BULAN.map((b, i) => `<option value="${i}">${b}</option>`).join('');
+  selBulan.value = now.getMonth(); 
+  let thnHtml = '';
+  for (let i = now.getFullYear() - 2; i <= now.getFullYear() + 1; i++) thnHtml += `<option value="${i}">${i}</option>`;
+  selTahun.innerHTML = thnHtml;
+  selTahun.value = now.getFullYear();
+}
+
+function handleEnter(e) { if (e.key === 'Enter') prosesLogin(); }
+
+function prosesLogin() {
+  const input = document.getElementById('pinInput').value;
+  const error = document.getElementById('loginError');
+  if (input === PIN_RAHASIA) {
+    sessionStorage.setItem('warung_logged_in', 'true');
+    error.textContent = '';
+    document.getElementById('pinInput').value = '';
+    tampilkanAplikasi();
+  } else {
+    error.textContent = 'PIN salah, silakan coba lagi.';
+    document.getElementById('pinInput').value = '';
+  }
+}
+
+function prosesLogout() {
+  if (!confirm('Yakin ingin keluar dari aplikasi?')) return;
+  sessionStorage.removeItem('warung_logged_in');
+  location.reload();
+}
+
+function tampilkanAplikasi() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appContent').style.display = 'block';
+  muatMenu();
+  muatData();
+}
+
+let menu = { minuman: [], jajanan: [] };
+let data = []; 
+let tabAktif = 'minuman';
+let filter = 'semua';
+const rupiah = n => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+
+async function callAPI(action, data = {}) {
+  try {
+    const res = await fetch(URL_API, {
+      method: 'POST',
+      body: JSON.stringify({ action, ...data })
+    });
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    alert('Gagal terhubung ke server. Periksa koneksi internet.');
+    return { error: err.message };
+  }
+}
+
+async function muatData() {
+  const bulan = parseInt(document.getElementById('rekapBulan').value);
+  const tahun = parseInt(document.getElementById('rekapTahun').value);
+  document.getElementById('list').innerHTML = '<div class="empty">Memuat data…</div>';
+  
+  const res = await callAPI('getDataByMonth', { bulan, tahun });
+  if (res.error) { document.getElementById('list').innerHTML = `<div class="empty">Gagal: ${res.error}</div>`; return; }
+
+  const s = document.getElementById('saldo'); 
+  s.textContent = rupiah(res.saldoTotal);
+  s.className = 'saldo ' + (res.saldoTotal >= 0 ? 'plus' : 'minus');
+  
+  data = res.data || []; 
+  data.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+  renderRekap(); 
+  renderRiwayat();
+}
+
+async function muatMenu() {
+  const res = await callAPI('getAllMenu');
+  if (res.error) return alert('Gagal memuat menu: ' + res.error);
+  menu.minuman = res.minuman || []; 
+  menu.jajanan = res.jajanan || []; 
+  renderMenu();
+}
+
+function renderMenu() {
+  const sel = document.getElementById('menuPilih');
+  const list = tabAktif === 'minuman' ? menu.minuman : menu.jajanan;
+  sel.innerHTML = list.length === 0 ? '<option value="">— Belum ada menu, klik + untuk tambah —</option>' : list.map(m => `<option value="${escapeHtml(m.nama)}">${escapeHtml(m.nama)} — ${rupiah(m.harga)}</option>`).join('');
+  hitungTotal();
+
+  document.getElementById('listMinuman').innerHTML = menu.minuman.length === 0 ? '<div class="empty">Belum ada menu</div>' : menu.minuman.map(m => menuItemHtml('minuman', m)).join('');
+  document.getElementById('listJajanan').innerHTML = menu.jajanan.length === 0 ? '<div class="empty">Belum ada menu</div>' : menu.jajanan.map(m => menuItemHtml('jajanan', m)).join('');
+}
+
+function menuItemHtml(jenis, m) {
+  return `<div class="menu-item"><span>${escapeHtml(m.nama)}</span><div style="display:flex; align-items:center; gap:8px;"><span class="harga">${rupiah(m.harga)}</span><button class="x" onclick="hapusMenu('${jenis}','${escapeHtml(m.nama)}')">✕</button></div></div>`;
+}
+
+function hitungTotal() {
+  const m = menuSaatIni();
+  const qty = parseInt(document.getElementById('qty').value) || 0;
+  document.getElementById('totalPreview').textContent = rupiah((m ? m.harga : 0) * qty);
+}
+
+function menuSaatIni() {
+  const nama = document.getElementById('menuPilih').value;
+  return (tabAktif === 'minuman' ? menu.minuman : menu.jajanan).find(m => m.nama === nama);
+}
+
+function tambahKeKeranjang() {
+  const m = menuSaatIni();
+  const qty = parseInt(document.getElementById('qty').value) || 0;
+
+  if (!m) { alert('Pilih menu terlebih dahulu!'); return; }
+  if (qty <= 0) { alert('Jumlah pesanan harus lebih dari 0!'); return; }
+
+  const existingIndex = keranjang.findIndex(item => item.nama === m.nama);
+  if (existingIndex !== -1) {
+    keranjang[existingIndex].qty += qty;
+  } else {
+    keranjang.push({ nama: m.nama, harga: m.harga, qty: qty });
+  }
+
+  document.getElementById('qty').value = 1;
+  hitungTotal();
+  renderKeranjang();
+}
+
+function hapusDariKeranjang(index) {
+  keranjang.splice(index, 1);
+  renderKeranjang();
+}
+
+function renderKeranjang() {
+  const area = document.getElementById('keranjangArea');
+  const list = document.getElementById('listKeranjang');
+  const elTotal = document.getElementById('totalKeranjang');
+
+  if (keranjang.length === 0) {
+    area.style.display = 'none';
+    document.getElementById('uangDibayar').value = '';
+    document.getElementById('uangKembalian').textContent = 'Rp 0';
+    document.getElementById('uangKembalian').className = '';
+    return;
+  }
+
+  area.style.display = 'block';
+  
+  list.innerHTML = keranjang.map((item, index) => `
+    <div class="keranjang-item">
+      <div>
+        <strong>${item.qty}x</strong> ${escapeHtml(item.nama)} <br>
+        <span style="font-size:11px;color:var(--text-muted);">@ ${rupiah(item.harga)}</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="font-weight:bold; color:var(--primary);">${rupiah(item.harga * item.qty)}</span>
+        <button class="x" onclick="hapusDariKeranjang(${index})">✕</button>
+      </div>
+    </div>
+  `).join('');
+
+  const total = keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
+  elTotal.textContent = rupiah(total);
+  
+  hitungKembalian();
+}
+
+function hitungKembalian() {
+  const total = keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
+  const dibayar = parseInt(document.getElementById('uangDibayar').value) || 0;
+  const kembalian = dibayar - total;
+  const elKembalian = document.getElementById('uangKembalian');
+
+  if (dibayar === 0) {
+    elKembalian.textContent = 'Rp 0';
+    elKembalian.className = '';
+  } else if (kembalian >= 0) {
+    elKembalian.textContent = rupiah(kembalian);
+    elKembalian.className = 'plus';
+  } else {
+    elKembalian.textContent = 'Kurang ' + rupiah(Math.abs(kembalian));
+    elKembalian.className = 'minus';
+  }
+}
+
+async function simpanPemasukan() {
+  if (keranjang.length === 0) { alert('Keranjang masih kosong'); return; }
+
+  const btn = document.getElementById('btnSimpanMasuk');
+  const status = document.getElementById('status');
+  const tanggal = document.getElementById('tglTransaksi').value;
+  
+  const totalBayar = keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
+  const dibayar = parseInt(document.getElementById('uangDibayar').value) || 0;
+  
+  if (dibayar > 0 && dibayar < totalBayar) {
+    if (!confirm('Uang yang dibayar kurang dari total belanja. Lanjutkan simpan?')) return;
+  }
+
+  let detailPesanan = keranjang.map(item => `${item.qty} ${item.nama}`).join(', ');
+  
+  if (dibayar > 0) {
+    const kembalian = dibayar - totalBayar;
+    detailPesanan += ` (Bayar: ${dibayar}, Kembali: ${kembalian})`;
+  }
+
+  const payload = { jenis: 'masuk', keterangan: 'Jual: ' + detailPesanan, nominal: totalBayar, tanggal: tanggal };
+
+  btn.disabled = true; btn.textContent = 'Menyimpan…'; status.textContent = '';
+  
+  const res = await callAPI('addTransaction', { payload });
+  btn.disabled = false; btn.textContent = '+ Simpan Semua Pemasukan';
+  
+  if (res.success) {
+    keranjang = [];
+    renderKeranjang();
+    document.getElementById('tglTransaksi').valueAsDate = new Date();
+    status.textContent = `✅ Tersimpan: ${detailPesanan}`; 
+    status.className = 'status ok'; 
+    muatData();
+  } else { 
+    status.textContent = '❌ ' + res.error; 
+    status.className = 'status err'; 
+  }
+}
+
+async function simpanPengeluaran() {
+  const btn = document.getElementById('btnSimpanKeluar');
+  const status = document.getElementById('status');
+  const ket = document.getElementById('ketKeluar').value.trim();
+  const nominal = parseInt(document.getElementById('nominalKeluar').value);
+  const tanggal = document.getElementById('tglTransaksi').value;
+
+  if (!ket) { status.textContent = 'Keterangan wajib diisi'; status.className = 'status err'; return; }
+  if (!nominal || nominal <= 0) { status.textContent = 'Nominal harus > 0'; status.className = 'status err'; return; }
+  
+  const payload = { jenis: 'keluar', keterangan: ket, nominal: nominal, tanggal: tanggal };
+  btn.disabled = true; btn.textContent = 'Menyimpan…'; status.textContent = '';
+  
+  const res = await callAPI('addTransaction', { payload });
+  btn.disabled = false; btn.textContent = '+ Simpan Pengeluaran';
+  
+  if (res.success) {
+    document.getElementById('ketKeluar').value = ''; 
+    document.getElementById('nominalKeluar').value = '';
+    document.getElementById('tglTransaksi').valueAsDate = new Date();
+    status.textContent = '✅ Pengeluaran tersimpan: ' + rupiah(nominal); status.className = 'status ok'; muatData();
+  } else { status.textContent = '❌ ' + res.error; status.className = 'status err'; }
+}
+
+function setTab(tab, btn) {
+  tabAktif = tab;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panelPemasukan').style.display = tab === 'keluar' ? 'none' : 'block';
+  document.getElementById('panelKeluar').style.display = tab === 'keluar' ? 'block' : 'none';
+  if (tab !== 'keluar') renderMenu();
+  document.getElementById('status').textContent = '';
+}
+
+function bukaModalMenu() {
+  document.getElementById('modalMenu').classList.add('show');
+  document.getElementById('newJenis').value = tabAktif === 'keluar' ? 'minuman' : tabAktif;
+  document.getElementById('newNama').value = ''; document.getElementById('newHarga').value = '';
+  setTimeout(() => document.getElementById('newNama').focus(), 100);
+}
+function tutupModalMenu() { document.getElementById('modalMenu').classList.remove('show'); }
+
+function bukaModalDaftarMenu() { document.getElementById('modalDaftarMenu').classList.add('show'); }
+function tutupModalDaftarMenu() { document.getElementById('modalDaftarMenu').classList.remove('show'); }
+
+function bukaModalRiwayat() { document.getElementById('modalRiwayat').classList.add('show'); }
+function tutupModalRiwayat() { document.getElementById('modalRiwayat').classList.remove('show'); }
+
+async function simpanMenuBaru() {
+  const jenis = document.getElementById('newJenis').value;
+  const nama = document.getElementById('newNama').value.trim();
+  const harga = parseInt(document.getElementById('newHarga').value);
+  if (!nama || !harga || harga <= 0) { alert('Nama & harga wajib diisi dengan benar'); return; }
+  
+  const res = await callAPI('addMenu', { jenis, nama, harga });
+  if (res.success) { tutupModalMenu(); muatMenu(); } else { alert('Gagal: ' + res.error); }
+}
+
+async function hapusMenu(jenis, nama) {
+  if (!confirm('Hapus menu "' + nama + '"?')) return;
+  const res = await callAPI('deleteMenu', { jenis, nama });
+  if (res.success) muatMenu(); else alert('Gagal: ' + res.error);
+}
+
+async function hapusTransaksi(id) {
+  if (!confirm('Hapus transaksi ini?')) return;
+  const res = await callAPI('deleteTransaction', { id });
+  if (res.success) muatData(); else alert('Gagal: ' + res.error);
+}
+
+function setFilter(f, btn) {
+  filter = f; 
+  document.querySelectorAll('.filter button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); 
+  showAllTransaksi = false;
+  renderRiwayat();
+}
+
+function renderRekap() {
+  const masuk = data.filter(t => t.jenis === 'masuk').reduce((a, b) => a + b.nominal, 0);
+  const keluar = data.filter(t => t.jenis === 'keluar').reduce((a, b) => a + b.nominal, 0);
+  const untung = masuk - keluar;
+  document.getElementById('rekapMasuk').textContent = rupiah(masuk);
+  document.getElementById('rekapKeluar').textContent = rupiah(keluar);
+  const elUntung = document.getElementById('rekapUntung');
+  elUntung.textContent = rupiah(untung);
+  elUntung.style.color = untung >= 0 ? 'var(--primary)' : 'var(--danger)';
+}
+
+function toggleLihatTransaksi() {
+  showAllTransaksi = !showAllTransaksi;
+  renderRiwayat();
+}
+
+function renderRiwayat() {
+  const list = document.getElementById('list');
+  const tampil = filter === 'semua' ? data : data.filter(t => t.jenis === filter);
+  const btnLihat = document.getElementById('btnLihatTransaksi');
+
+  if (tampil.length === 0) { 
+    list.innerHTML = '<div class="empty">Belum ada transaksi di bulan ini</div>'; 
+    btnLihat.style.display = 'none';
+    return; 
+  }
+  
+  const limit = 2;
+  const ditampilkan = showAllTransaksi ? tampil : tampil.slice(0, limit);
+
+  list.innerHTML = ditampilkan.map(t => {
+    const ket = (t.keterangan && t.keterangan.trim() !== '') ? t.keterangan : 'Tanpa Keterangan';
+    let tgl = '';
+    if (t.timestamp) {
+      const d = new Date(t.timestamp);
+      tgl = d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ', ' + 
+            d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
+    }
+    return `<div class="item">
+              <div class="info">
+                <div class="ket">${escapeHtml(ket)}</div>
+                <div class="meta">${tgl}</div>
+              </div>
+              <div class="action-right">
+                <div class="nominal ${t.jenis}">${t.jenis === 'masuk' ? '+' : '-'} ${rupiah(t.nominal)}</div>
+                <button class="hapus" onclick="hapusTransaksi('${t.id}')">✕</button>
+              </div>
+            </div>`;
+  }).join('');
+
+  if (tampil.length > limit) {
+    btnLihat.style.display = 'block';
+    btnLihat.textContent = showAllTransaksi ? 'Sembunyikan transaksi lainnya' : 'Tampilkan transaksi lainnya...';
+  } else {
+    btnLihat.style.display = 'none';
+  }
+}
+
+function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+
+async function bukaSheet() { 
+  const res = await callAPI('getSheetUrl');
+  if (res.url) window.open(res.url, '_blank'); 
+}
+
+setInterval(() => { if (sessionStorage.getItem('warung_logged_in') === 'true') muatData(); }, 30000);
