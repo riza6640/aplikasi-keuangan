@@ -1,0 +1,177 @@
+const SHEET_TRANSAKSI = 'Transaksi';
+const SHEET_MINUMAN   = 'Menu Minuman';
+const SHEET_JAJANAN   = 'Menu Jajanan';
+
+// Tetap sediakan ini jika Anda masih ingin membuka versi Google-nya langsung
+function doGet() {
+  return HtmlService.createTemplateFromFile('Index')
+    .evaluate()
+    .setTitle('Aplikasi Keuangan Warung Teh')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// FUNGSI INI YANG MENERIMA PERINTAH DARI GITHUB
+function doPost(e) {
+  try {
+    const req = JSON.parse(e.postData.contents);
+    let result = {};
+
+    switch (req.action) {
+      case 'getDataByMonth': result = getDataByMonth(req.bulan, req.tahun); break;
+      case 'getAllMenu': result = getAllMenu(); break;
+      case 'addTransaction': result = addTransaction(req.payload); break;
+      case 'deleteTransaction': result = deleteTransaction(req.id); break;
+      case 'addMenu': result = addMenu(req.jenis, req.nama, req.harga); break;
+      case 'deleteMenu': result = deleteMenu(req.jenis, req.nama); break;
+      case 'getSheetUrl': result = { url: SpreadsheetApp.getActiveSpreadsheet().getUrl() }; break;
+      default: throw new Error('Aksi tidak dikenal');
+    }
+    return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ error: err.message })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function getSheet_(name) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    if (name === SHEET_TRANSAKSI) {
+      sheet.appendRow(['ID', 'Timestamp', 'Jenis', 'Keterangan', 'Nominal']);
+    } else {
+      sheet.appendRow(['Nama', 'Harga']);
+    }
+    sheet.getRange(1, 1, 1, sheet.getLastColumn()).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function getAllMenu() {
+  return {
+    minuman: readMenu_(SHEET_MINUMAN),
+    jajanan: readMenu_(SHEET_JAJANAN)
+  };
+}
+
+function readMenu_(sheetName) {
+  const sheet = getSheet_(sheetName);
+  const values = sheet.getDataRange().getValues();
+  if (values.length <= 1) return [];
+  values.shift();
+  return values.map(r => ({ nama: String(r[0]), harga: Number(r[1]) || 0 })).filter(m => m.nama);
+}
+
+function addMenu(jenis, nama, harga) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    nama = String(nama || '').trim();
+    harga = Number(harga);
+    if (!nama) throw new Error('Nama menu wajib diisi');
+    if (!harga || harga <= 0) throw new Error('Harga harus lebih dari 0');
+    const sheetName = jenis === 'minuman' ? SHEET_MINUMAN : SHEET_JAJANAN;
+    const sheet = getSheet_(sheetName);
+    const existing = sheet.getDataRange().getValues().slice(1);
+    if (existing.some(r => String(r[0]).toLowerCase() === nama.toLowerCase())) throw new Error('Menu sudah ada');
+    sheet.appendRow([nama, harga]);
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  } finally { lock.releaseLock(); }
+}
+
+function deleteMenu(jenis, nama) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    const sheetName = jenis === 'minuman' ? SHEET_MINUMAN : SHEET_JAJANAN;
+    const sheet = getSheet_(sheetName);
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]) === String(nama)) {
+        sheet.deleteRow(i + 1);
+        return { success: true };
+      }
+    }
+    return { success: false, error: 'Menu tidak ditemukan' };
+  } catch (err) {
+    return { success: false, error: err.message };
+  } finally { lock.releaseLock(); }
+}
+
+function getDataByMonth(bulan, tahun) {
+  const sheet = getSheet_(SHEET_TRANSAKSI);
+  const values = sheet.getDataRange().getValues();
+  if (values.length <= 1) return { saldoTotal: 0, data: [] };
+  
+  values.shift();
+  const tz = Session.getScriptTimeZone();
+  
+  let totalMasuk = 0;
+  let totalKeluar = 0;
+  const dataBulanIni = [];
+
+  values.forEach(row => {
+    const nominal = Number(row[4]) || 0;
+    const jenis = String(row[2]);
+
+    if (jenis === 'masuk') totalMasuk += nominal;
+    else if (jenis === 'keluar') totalKeluar += nominal;
+
+    if (row[1]) {
+      const date = new Date(row[1]);
+      if (date.getMonth() === Number(bulan) && date.getFullYear() === Number(tahun)) {
+        dataBulanIni.push({
+          id: String(row[0]),
+          timestamp: Utilities.formatDate(date, tz, 'yyyy-MM-dd HH:mm:ss'),
+          jenis: jenis,
+          keterangan: String(row[3]),
+          nominal: nominal
+        });
+      }
+    }
+  });
+
+  return { saldoTotal: totalMasuk - totalKeluar, data: dataBulanIni };
+}
+
+function addTransaction(payload) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    if (!payload || !payload.keterangan || !payload.nominal || payload.nominal <= 0) throw new Error('Data tidak lengkap');
+    const sheet = getSheet_(SHEET_TRANSAKSI);
+    
+    let tanggalTransaksi = payload.tanggal ? new Date(payload.tanggal) : new Date();
+    if (payload.tanggal) {
+      const now = new Date();
+      tanggalTransaksi.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
+    }
+    
+    sheet.appendRow([Utilities.getUuid(), tanggalTransaksi, payload.jenis, payload.keterangan, Number(payload.nominal)]);
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  } finally { lock.releaseLock(); }
+}
+
+function deleteTransaction(id) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    const sheet = getSheet_(SHEET_TRANSAKSI);
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]) === String(id)) {
+        sheet.deleteRow(i + 1);
+        return { success: true };
+      }
+    }
+    return { success: false, error: 'Transaksi tidak ditemukan' };
+  } catch (err) {
+    return { success: false, error: err.message };
+  } finally { lock.releaseLock(); }
+}
