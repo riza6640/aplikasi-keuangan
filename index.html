@@ -54,7 +54,7 @@
     .btn-tambah { background: #2e7d32; color: #fff; border: none; font-weight: 600; margin-top: 14px; cursor: pointer; }
     .btn-tambah:disabled { background: #a5d6a7; }
     
-    /* FITUR KERANJANG BARU */
+    /* KERANJANG */
     .btn-keranjang { background: #ff9800; color: #fff; border: none; font-weight: 600; margin-top: 8px; cursor: pointer; padding: 10px; border-radius: 8px; }
     #keranjangArea { display: none; margin-top: 16px; border-top: 1px dashed #ccc; padding-top: 12px; }
     .keranjang-item { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 8px 0; border-bottom: 1px solid #eee; }
@@ -79,6 +79,7 @@
     .hapus { background: none; border: none; color: #c62828; cursor: pointer; padding: 0; font-size: 16px; }
     .empty { text-align: center; color: #aaa; font-size: 13px; padding: 20px; }
     
+    /* MODAL */
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
     .modal.show { display: flex; }
     .modal-content { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 340px; }
@@ -87,12 +88,17 @@
     .modal-actions button { flex: 1; cursor: pointer; font-weight: 600; padding: 10px; border-radius: 8px; }
     .modal-actions .batal { background: #eee; border: none; }
     .modal-actions .simpan { background: #2e7d32; color: #fff; border: none; }
+
+    /* MENU */
     .menu-section { margin-top: 12px; }
     .menu-section h4 { font-size: 12px; color: #666; margin: 10px 0 6px; text-transform: uppercase; }
     .menu-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #f9fafb; border-radius: 6px; margin-bottom: 4px; font-size: 13px; }
     .menu-item .harga { color: #2e7d32; font-weight: 600; }
     .menu-item .x { background: none; border: none; color: #c62828; cursor: pointer; width: auto; padding: 0 4px; font-size: 14px; }
-    
+
+    .btn-kelola-menu { background: #fff; border: 1px dashed #a5d6a7; color: #2e7d32; font-size: 12px; padding: 8px; margin-top: 8px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .btn-kelola-menu:hover { background: #f1f8e9; }
+
     .btn-lihat-menu { width: 100%; padding: 10px; margin-top: 12px; border-radius: 8px; background: #fff; border: 1px dashed #a5d6a7; color: #2e7d32; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; }
     .btn-lihat-menu:hover { background: #f1f8e9; }
     
@@ -155,15 +161,17 @@
         <select id="menuPilih" onchange="hitungTotal()"></select>
         <button class="btn-plus" onclick="bukaModalMenu()">+</button>
       </div>
+      
+      <!-- TOMBOL UNTUK BUKA DAFTAR MENU -->
+      <button class="btn-kelola-menu" onclick="bukaModalDaftarMenu()">📋 Lihat & Kelola Daftar Menu</button>
+
       <label>Jumlah</label>
       <input type="number" id="qty" value="1" min="1" oninput="hitungTotal()">
       
       <div class="total-preview"><span>Total Item Ini</span><strong id="totalPreview">Rp 0</strong></div>
       
-      <!-- TOMBOL TAMBAH KE KERANJANG -->
       <button class="btn-keranjang" onclick="tambahKeKeranjang()">🛒 Tambah ke Keranjang</button>
       
-      <!-- AREA KERANJANG (Tersembunyi jika kosong) -->
       <div id="keranjangArea">
         <div style="font-size:13px; font-weight:bold; margin-bottom:8px;">Daftar Pesanan:</div>
         <div id="listKeranjang"></div>
@@ -186,16 +194,6 @@
   </div>
 
   <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="font-size:14px;">📋 Daftar Menu</h3>
-      <button onclick="bukaModalMenu()" style="width:auto; padding:6px 12px; font-size:12px; background:#e8f5e9; color:#2e7d32; border:1px solid #a5d6a7; cursor:pointer; border-radius:20px;">+ Menu</button>
-    </div>
-    <div class="menu-section"><h4>🥤 Minuman</h4><div id="listMinuman"><div class="empty">Belum ada menu</div></div></div>
-    <div class="menu-section"><h4>🍢 Jajanan</h4><div id="listJajanan"><div class="empty">Belum ada menu</div></div></div>
-    <button id="btnLihatMenu" class="btn-lihat-menu" onclick="toggleLihatMenu()" style="display: none;">Lihat menu lainnya...</button>
-  </div>
-
-  <div class="card">
     <h3 style="font-size:14px;margin-bottom:10px;">Riwayat Transaksi</h3>
     <div class="filter">
       <button class="active" data-filter="semua" onclick="setFilter('semua', this)">Semua</button>
@@ -214,6 +212,7 @@
     <button class="btn-logout" onclick="prosesLogout()">🚪 Keluar dari Aplikasi</button>
   </div>
 
+  <!-- MODAL TAMBAH MENU -->
   <div class="modal" id="modalMenu">
     <div class="modal-content">
       <h3>➕ Tambah Menu Baru</h3>
@@ -229,6 +228,29 @@
       </div>
     </div>
   </div>
+
+  <!-- MODAL DAFTAR MENU (BARU) -->
+  <div class="modal" id="modalDaftarMenu">
+    <div class="modal-content" style="max-height: 80vh; overflow-y: auto;">
+      <h3>📋 Daftar Menu</h3>
+      
+      <div class="menu-section">
+        <h4>🥤 Minuman</h4>
+        <div id="listMinuman"><div class="empty">Belum ada menu</div></div>
+      </div>
+      
+      <div class="menu-section">
+        <h4>🍢 Jajanan</h4>
+        <div id="listJajanan"><div class="empty">Belum ada menu</div></div>
+      </div>
+      
+      <div class="modal-actions" style="margin-top: 20px;">
+        <button class="batal" onclick="tutupModalDaftarMenu()">Tutup</button>
+        <button class="simpan" onclick="tutupModalDaftarMenu(); bukaModalMenu();">+ Tambah Menu</button>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -237,9 +259,8 @@
   const PIN_RAHASIA = '1234'; 
   const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   
-  let showAllMenu = false;
   let showAllTransaksi = false;
-  let keranjang = []; // Array untuk menyimpan pesanan sementara
+  let keranjang = []; 
 
   window.onload = function() {
     document.getElementById('tglTransaksi').valueAsDate = new Date();
@@ -340,32 +361,15 @@
     renderMenu();
   }
 
-  function toggleLihatMenu() {
-    showAllMenu = !showAllMenu;
-    renderMenu();
-  }
-
   function renderMenu() {
     const sel = document.getElementById('menuPilih');
     const list = tabAktif === 'minuman' ? menu.minuman : menu.jajanan;
     sel.innerHTML = list.length === 0 ? '<option value="">— Belum ada menu, klik + untuk tambah —</option>' : list.map(m => `<option value="${escapeHtml(m.nama)}">${escapeHtml(m.nama)} — ${rupiah(m.harga)}</option>`).join('');
     hitungTotal();
 
-    const limit = 2;
-    const minumanTampil = showAllMenu ? menu.minuman : menu.minuman.slice(0, limit);
-    const jajananTampil = showAllMenu ? menu.jajanan : menu.jajanan.slice(0, limit);
-
-    document.getElementById('listMinuman').innerHTML = menu.minuman.length === 0 ? '<div class="empty">Belum ada menu</div>' : minumanTampil.map(m => menuItemHtml('minuman', m)).join('');
-    document.getElementById('listJajanan').innerHTML = menu.jajanan.length === 0 ? '<div class="empty">Belum ada menu</div>' : jajananTampil.map(m => menuItemHtml('jajanan', m)).join('');
-
-    const btnLihat = document.getElementById('btnLihatMenu');
-    const totalMenu = menu.minuman.length + menu.jajanan.length;
-    if (totalMenu > limit * 2) {
-      btnLihat.style.display = 'block';
-      btnLihat.textContent = showAllMenu ? 'Tutup daftar menu' : 'Lihat menu lainnya...';
-    } else {
-      btnLihat.style.display = 'none';
-    }
+    // Render daftar menu untuk dimasukkan ke dalam Modal
+    document.getElementById('listMinuman').innerHTML = menu.minuman.length === 0 ? '<div class="empty">Belum ada menu</div>' : menu.minuman.map(m => menuItemHtml('minuman', m)).join('');
+    document.getElementById('listJajanan').innerHTML = menu.jajanan.length === 0 ? '<div class="empty">Belum ada menu</div>' : menu.jajanan.map(m => menuItemHtml('jajanan', m)).join('');
   }
 
   function menuItemHtml(jenis, m) {
@@ -384,7 +388,7 @@
   }
 
   /* ========================================================
-     FITUR KERANJANG BARU
+     FITUR KERANJANG
      ======================================================== */
   function tambahKeKeranjang() {
     const m = menuSaatIni();
@@ -393,7 +397,6 @@
     if (!m) { alert('Pilih menu terlebih dahulu!'); return; }
     if (qty <= 0) { alert('Jumlah pesanan harus lebih dari 0!'); return; }
 
-    // Cek jika menu sudah ada di keranjang, tambahkan jumlahnya saja
     const existingIndex = keranjang.findIndex(item => item.nama === m.nama);
     if (existingIndex !== -1) {
       keranjang[existingIndex].qty += qty;
@@ -401,7 +404,6 @@
       keranjang.push({ nama: m.nama, harga: m.harga, qty: qty });
     }
 
-    // Reset form pilihan
     document.getElementById('qty').value = 1;
     hitungTotal();
     renderKeranjang();
@@ -437,7 +439,6 @@
       </div>
     `).join('');
 
-    // Hitung total bayar keranjang
     const total = keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
     elTotal.textContent = rupiah(total);
   }
@@ -449,8 +450,6 @@
     const status = document.getElementById('status');
     const tanggal = document.getElementById('tglTransaksi').value;
     
-    // Buat keterangan dari isi keranjang
-    // Contoh: "Jual: 2 Es Teh, 1 Nabati"
     const detailPesanan = keranjang.map(item => `${item.qty} ${item.nama}`).join(', ');
     const totalBayar = keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
 
@@ -467,7 +466,6 @@
     btn.disabled = false; btn.textContent = '+ Simpan Semua Pemasukan';
     
     if (res.success) {
-      // Kosongkan keranjang setelah tersimpan
       keranjang = [];
       renderKeranjang();
       
@@ -516,6 +514,9 @@
     document.getElementById('status').textContent = '';
   }
 
+  /* ========================================================
+     MODAL CONTROL
+     ======================================================== */
   function bukaModalMenu() {
     document.getElementById('modalMenu').classList.add('show');
     document.getElementById('newJenis').value = tabAktif === 'keluar' ? 'minuman' : tabAktif;
@@ -524,6 +525,9 @@
   }
   function tutupModalMenu() { document.getElementById('modalMenu').classList.remove('show'); }
 
+  function bukaModalDaftarMenu() { document.getElementById('modalDaftarMenu').classList.add('show'); }
+  function tutupModalDaftarMenu() { document.getElementById('modalDaftarMenu').classList.remove('show'); }
+
   async function simpanMenuBaru() {
     const jenis = document.getElementById('newJenis').value;
     const nama = document.getElementById('newNama').value.trim();
@@ -531,7 +535,12 @@
     if (!nama || !harga || harga <= 0) { alert('Nama & harga wajib diisi dengan benar'); return; }
     
     const res = await callAPI('addMenu', { jenis, nama, harga });
-    if (res.success) { tutupModalMenu(); muatMenu(); } else { alert('Gagal: ' + res.error); }
+    if (res.success) { 
+      tutupModalMenu(); 
+      muatMenu(); 
+    } else { 
+      alert('Gagal: ' + res.error); 
+    }
   }
 
   async function hapusMenu(jenis, nama) {
