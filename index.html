@@ -7,6 +7,8 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
     body { background: #f4f6f8; color: #222; padding: 16px; max-width: 480px; margin: 0 auto; }
+    
+    /* LOGIN */
     #loginScreen { position: fixed; inset: 0; background: #f4f6f8; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
     .login-box { background: #fff; padding: 30px 20px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.1); width: 100%; max-width: 340px; text-align: center; }
     .login-box h1 { font-size: 22px; color: #2e7d32; margin-bottom: 5px; }
@@ -14,6 +16,8 @@
     .login-box input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-size: 18px; text-align: center; letter-spacing: 4px; margin-bottom: 15px; }
     .login-box button { width: 100%; padding: 12px; border-radius: 8px; border: none; background: #2e7d32; color: #fff; font-weight: bold; font-size: 15px; cursor: pointer; }
     .error-msg { color: #c62828; font-size: 12px; margin-top: 10px; min-height: 16px; }
+
+    /* APLIKASI */
     header { text-align: center; margin-bottom: 20px; }
     header h1 { font-size: 22px; color: #2e7d32; margin-bottom: 4px; }
     header p { font-size: 13px; color: #666; }
@@ -43,10 +47,20 @@
     .input-row { display: flex; gap: 6px; }
     .input-row select { flex: 1; }
     .input-row .btn-plus { width: auto; padding: 10px 14px; font-weight: 700; background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; cursor: pointer; }
+    
     .total-preview { margin-top: 12px; padding: 12px; background: #f1f8e9; border-radius: 8px; font-size: 13px; color: #555; display: flex; justify-content: space-between; align-items: center; }
     .total-preview strong { font-size: 18px; color: #2e7d32; }
+    
     .btn-tambah { background: #2e7d32; color: #fff; border: none; font-weight: 600; margin-top: 14px; cursor: pointer; }
     .btn-tambah:disabled { background: #a5d6a7; }
+    
+    /* FITUR KERANJANG BARU */
+    .btn-keranjang { background: #ff9800; color: #fff; border: none; font-weight: 600; margin-top: 8px; cursor: pointer; padding: 10px; border-radius: 8px; }
+    #keranjangArea { display: none; margin-top: 16px; border-top: 1px dashed #ccc; padding-top: 12px; }
+    .keranjang-item { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 8px 0; border-bottom: 1px solid #eee; }
+    .keranjang-item .x { color: #c62828; background: none; border: none; font-weight: bold; cursor: pointer; font-size: 14px; width: auto; padding: 0 8px;}
+    .keranjang-total { display: flex; justify-content: space-between; font-weight: bold; font-size: 15px; margin-top: 12px; color: #2e7d32; }
+
     .status { font-size: 12px; margin-top: 8px; min-height: 16px; }
     .status.ok { color: #2e7d32; }
     .status.err { color: #c62828; }
@@ -64,6 +78,7 @@
     .item .nominal.keluar { color: #c62828; }
     .hapus { background: none; border: none; color: #c62828; cursor: pointer; padding: 0; font-size: 16px; }
     .empty { text-align: center; color: #aaa; font-size: 13px; padding: 20px; }
+    
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
     .modal.show { display: flex; }
     .modal-content { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 340px; }
@@ -142,8 +157,22 @@
       </div>
       <label>Jumlah</label>
       <input type="number" id="qty" value="1" min="1" oninput="hitungTotal()">
-      <div class="total-preview"><span>Total</span><strong id="totalPreview">Rp 0</strong></div>
-      <button class="btn-tambah" id="btnSimpanMasuk" onclick="simpanPemasukan()">+ Simpan Pemasukan</button>
+      
+      <div class="total-preview"><span>Total Item Ini</span><strong id="totalPreview">Rp 0</strong></div>
+      
+      <!-- TOMBOL TAMBAH KE KERANJANG -->
+      <button class="btn-keranjang" onclick="tambahKeKeranjang()">🛒 Tambah ke Keranjang</button>
+      
+      <!-- AREA KERANJANG (Tersembunyi jika kosong) -->
+      <div id="keranjangArea">
+        <div style="font-size:13px; font-weight:bold; margin-bottom:8px;">Daftar Pesanan:</div>
+        <div id="listKeranjang"></div>
+        <div class="keranjang-total">
+          <span>Total Bayar</span>
+          <span id="totalKeranjang">Rp 0</span>
+        </div>
+        <button class="btn-tambah" id="btnSimpanMasuk" onclick="simpanPemasukan()">+ Simpan Semua Pemasukan</button>
+      </div>
     </div>
 
     <div id="panelKeluar" style="display:none;">
@@ -174,9 +203,7 @@
       <button data-filter="keluar" onclick="setFilter('keluar', this)">Keluar</button>
     </div>
     <div class="list" id="list"><div class="empty">Memuat data…</div></div>
-    
     <button id="btnLihatTransaksi" class="btn-lihat-menu" onclick="toggleLihatTransaksi()" style="display: none; margin-bottom: 12px;">Tampilkan transaksi lainnya...</button>
-
     <div style="display:flex; gap:8px; margin-top:12px;">
       <button onclick="muatData()" style="font-size:12px; padding:8px; cursor:pointer; background:#fff; border:1px solid #ddd;">🔄 Muat Ulang</button>
       <button onclick="bukaSheet()" style="font-size:12px; padding:8px; cursor:pointer; background:#fff; border:1px solid #ddd;">📄 Buka Sheet</button>
@@ -211,7 +238,8 @@
   const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   
   let showAllMenu = false;
-  let showAllTransaksi = false; 
+  let showAllTransaksi = false;
+  let keranjang = []; // Array untuk menyimpan pesanan sementara
 
   window.onload = function() {
     document.getElementById('tglTransaksi').valueAsDate = new Date();
@@ -297,7 +325,6 @@
     s.textContent = rupiah(res.saldoTotal);
     s.className = 'saldo ' + (res.saldoTotal >= 0 ? 'plus' : 'minus');
     
-    // AMBIL DATA DAN URUTKAN DARI YANG TERBARU KE TERLAMA
     data = res.data || []; 
     data.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
@@ -313,7 +340,6 @@
     renderMenu();
   }
 
-  /* ============ LOGIKA MENU ============ */
   function toggleLihatMenu() {
     showAllMenu = !showAllMenu;
     renderMenu();
@@ -357,29 +383,104 @@
     return (tabAktif === 'minuman' ? menu.minuman : menu.jajanan).find(m => m.nama === nama);
   }
 
-  async function simpanPemasukan() {
-    const btn = document.getElementById('btnSimpanMasuk');
-    const status = document.getElementById('status');
+  /* ========================================================
+     FITUR KERANJANG BARU
+     ======================================================== */
+  function tambahKeKeranjang() {
     const m = menuSaatIni();
     const qty = parseInt(document.getElementById('qty').value) || 0;
+
+    if (!m) { alert('Pilih menu terlebih dahulu!'); return; }
+    if (qty <= 0) { alert('Jumlah pesanan harus lebih dari 0!'); return; }
+
+    // Cek jika menu sudah ada di keranjang, tambahkan jumlahnya saja
+    const existingIndex = keranjang.findIndex(item => item.nama === m.nama);
+    if (existingIndex !== -1) {
+      keranjang[existingIndex].qty += qty;
+    } else {
+      keranjang.push({ nama: m.nama, harga: m.harga, qty: qty });
+    }
+
+    // Reset form pilihan
+    document.getElementById('qty').value = 1;
+    hitungTotal();
+    renderKeranjang();
+  }
+
+  function hapusDariKeranjang(index) {
+    keranjang.splice(index, 1);
+    renderKeranjang();
+  }
+
+  function renderKeranjang() {
+    const area = document.getElementById('keranjangArea');
+    const list = document.getElementById('listKeranjang');
+    const elTotal = document.getElementById('totalKeranjang');
+
+    if (keranjang.length === 0) {
+      area.style.display = 'none';
+      return;
+    }
+
+    area.style.display = 'block';
+    
+    list.innerHTML = keranjang.map((item, index) => `
+      <div class="keranjang-item">
+        <div>
+          <strong>${item.qty}x</strong> ${escapeHtml(item.nama)} <br>
+          <span style="font-size:11px;color:#888;">@ ${rupiah(item.harga)}</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-weight:bold; color:#2e7d32;">${rupiah(item.harga * item.qty)}</span>
+          <button class="x" onclick="hapusDariKeranjang(${index})">✕</button>
+        </div>
+      </div>
+    `).join('');
+
+    // Hitung total bayar keranjang
+    const total = keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
+    elTotal.textContent = rupiah(total);
+  }
+
+  async function simpanPemasukan() {
+    if (keranjang.length === 0) { alert('Keranjang masih kosong'); return; }
+
+    const btn = document.getElementById('btnSimpanMasuk');
+    const status = document.getElementById('status');
     const tanggal = document.getElementById('tglTransaksi').value;
     
-    if (!m) { status.textContent = 'Pilih menu dulu'; status.className = 'status err'; return; }
-    if (qty <= 0) { status.textContent = 'Jumlah harus > 0'; status.className = 'status err'; return; }
-    
-    const payload = { jenis: 'masuk', keterangan: 'Jual ' + qty + ' ' + m.nama, nominal: m.harga * qty, tanggal: tanggal };
+    // Buat keterangan dari isi keranjang
+    // Contoh: "Jual: 2 Es Teh, 1 Nabati"
+    const detailPesanan = keranjang.map(item => `${item.qty} ${item.nama}`).join(', ');
+    const totalBayar = keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
+
+    const payload = { 
+      jenis: 'masuk', 
+      keterangan: 'Jual: ' + detailPesanan, 
+      nominal: totalBayar, 
+      tanggal: tanggal 
+    };
+
     btn.disabled = true; btn.textContent = 'Menyimpan…'; status.textContent = '';
     
     const res = await callAPI('addTransaction', { payload });
-    btn.disabled = false; btn.textContent = '+ Simpan Pemasukan';
+    btn.disabled = false; btn.textContent = '+ Simpan Semua Pemasukan';
     
     if (res.success) {
-      document.getElementById('qty').value = 1; 
+      // Kosongkan keranjang setelah tersimpan
+      keranjang = [];
+      renderKeranjang();
+      
       document.getElementById('tglTransaksi').valueAsDate = new Date();
-      hitungTotal();
-      status.textContent = '✅ Tersimpan: ' + payload.keterangan + ' = ' + rupiah(payload.nominal); status.className = 'status ok'; muatData();
-    } else { status.textContent = '❌ ' + res.error; status.className = 'status err'; }
+      status.textContent = `✅ Tersimpan: ${detailPesanan} = ${rupiah(totalBayar)}`; 
+      status.className = 'status ok'; 
+      muatData();
+    } else { 
+      status.textContent = '❌ ' + res.error; 
+      status.className = 'status err'; 
+    }
   }
+  /* ======================================================== */
 
   async function simpanPengeluaran() {
     const btn = document.getElementById('btnSimpanKeluar');
@@ -464,7 +565,6 @@
     elUntung.style.color = untung >= 0 ? '#2e7d32' : '#c62828';
   }
 
-  /* ============ LOGIKA RIWAYAT TRANSAKSI ============ */
   function toggleLihatTransaksi() {
     showAllTransaksi = !showAllTransaksi;
     renderRiwayat();
