@@ -5,95 +5,136 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aplikasi Keuangan Warung Teh</title>
   <style>
+    /* VARIABEL WARNA UNTUK LIGHT MODE */
+    :root {
+      --bg-color: #f4f6f8;
+      --card-bg: #ffffff;
+      --text-color: #222222;
+      --text-muted: #888888;
+      --border-color: #dddddd;
+      --input-bg: #ffffff;
+      --shadow: 0 2px 8px rgba(0,0,0,.05);
+      --primary: #2e7d32;
+      --primary-light: #e8f5e9;
+      --danger: #c62828;
+      --danger-light: #ffebee;
+    }
+
+    /* VARIABEL WARNA UNTUK DARK MODE */
+    body.dark-mode {
+      --bg-color: #121212;
+      --card-bg: #1e1e1e;
+      --text-color: #e0e0e0;
+      --text-muted: #aaaaaa;
+      --border-color: #333333;
+      --input-bg: #2d2d2d;
+      --shadow: 0 4px 12px rgba(0,0,0,.4);
+      --primary: #4caf50;
+      --primary-light: #1b3320;
+      --danger: #ef5350;
+      --danger-light: #3e1c1c;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    body { background: #f4f6f8; color: #222; padding: 16px; max-width: 480px; margin: 0 auto; }
+    body { background: var(--bg-color); color: var(--text-color); padding: 16px; max-width: 480px; margin: 0 auto; transition: background 0.3s, color 0.3s; }
     
+    /* TOMBOL NIGHT MODE */
+    #themeToggle {
+      position: fixed; top: 16px; right: 16px; z-index: 10000;
+      background: var(--card-bg); border: 1px solid var(--border-color);
+      font-size: 20px; width: 40px; height: 40px; border-radius: 50%;
+      cursor: pointer; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center;
+    }
+
     /* LOGIN */
-    #loginScreen { position: fixed; inset: 0; background: #f4f6f8; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
-    .login-box { background: #fff; padding: 30px 20px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.1); width: 100%; max-width: 340px; text-align: center; }
-    .login-box h1 { font-size: 22px; color: #2e7d32; margin-bottom: 5px; }
-    .login-box p { font-size: 13px; color: #777; margin-bottom: 20px; }
-    .login-box input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-size: 18px; text-align: center; letter-spacing: 4px; margin-bottom: 15px; }
-    .login-box button { width: 100%; padding: 12px; border-radius: 8px; border: none; background: #2e7d32; color: #fff; font-weight: bold; font-size: 15px; cursor: pointer; }
-    .error-msg { color: #c62828; font-size: 12px; margin-top: 10px; min-height: 16px; }
+    #loginScreen { position: fixed; inset: 0; background: var(--bg-color); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; padding: 20px; transition: background 0.3s; }
+    .login-box { background: var(--card-bg); padding: 30px 20px; border-radius: 14px; box-shadow: var(--shadow); width: 100%; max-width: 340px; text-align: center; }
+    .login-box h1 { font-size: 22px; color: var(--primary); margin-bottom: 5px; }
+    .login-box p { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+    .login-box input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 18px; text-align: center; letter-spacing: 4px; margin-bottom: 15px; background: var(--input-bg); color: var(--text-color); }
+    .login-box button { width: 100%; padding: 12px; border-radius: 8px; border: none; background: var(--primary); color: #fff; font-weight: bold; font-size: 15px; cursor: pointer; }
+    .error-msg { color: var(--danger); font-size: 12px; margin-top: 10px; min-height: 16px; }
 
     /* APLIKASI */
     header { text-align: center; margin-bottom: 20px; }
-    header h1 { font-size: 22px; color: #2e7d32; margin-bottom: 4px; }
-    header p { font-size: 13px; color: #666; }
-    .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.05); margin-bottom: 14px; }
-    .saldo-label { font-size: 12px; color: #888; }
+    header h1 { font-size: 22px; color: var(--primary); margin-bottom: 4px; }
+    header p { font-size: 13px; color: var(--text-muted); }
+    .card { background: var(--card-bg); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; transition: background 0.3s; }
+    .saldo-label { font-size: 12px; color: var(--text-muted); }
     .saldo { font-size: 28px; font-weight: 700; margin: 4px 0 12px; }
-    .saldo.plus { color: #2e7d32; }
-    .saldo.minus { color: #c62828; }
+    .saldo.plus { color: var(--primary); }
+    .saldo.minus { color: var(--danger); }
     .ringkasan { display: flex; gap: 10px; }
     .ringkasan .box { flex: 1; padding: 10px; border-radius: 10px; }
-    .box.masuk { background: #e8f5e9; }
-    .box.keluar { background: #ffebee; }
-    .box .label { font-size: 11px; color: #666; }
+    .box.masuk { background: var(--primary-light); }
+    .box.keluar { background: var(--danger-light); }
+    .box .label { font-size: 11px; color: var(--text-muted); }
     .box .val { font-size: 15px; font-weight: 600; margin-top: 2px; }
-    .box.masuk .val { color: #2e7d32; }
-    .box.keluar .val { color: #c62828; }
+    .box.masuk .val { color: var(--primary); }
+    .box.keluar .val { color: var(--danger); }
     .rekap-select { display: flex; gap: 8px; margin-bottom: 12px; }
     .rekap-select select { flex: 1; }
-    .rekap-untung { background: #f1f8e9; padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
-    .rekap-untung span { font-size: 13px; color: #555; font-weight: 500; }
-    .rekap-untung strong { font-size: 18px; color: #2e7d32; }
+    .rekap-untung { background: var(--primary-light); padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .rekap-untung span { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+    .rekap-untung strong { font-size: 18px; color: var(--primary); }
     .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-    .tabs button { flex: 1; padding: 8px 4px; font-size: 12px; border-radius: 8px; border: 1px solid #ddd; background: #fff; cursor: pointer; }
-    .tabs button.active { background: #2e7d32; color: #fff; border-color: #2e7d32; }
-    label { display: block; font-size: 12px; color: #555; margin: 10px 0 4px; font-weight: 500; }
-    input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; font-size: 14px; background: #fff; }
+    .tabs button { flex: 1; padding: 8px 4px; font-size: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-color); cursor: pointer; }
+    .tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    label { display: block; font-size: 12px; color: var(--text-muted); margin: 10px 0 4px; font-weight: 500; }
+    input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 14px; background: var(--input-bg); color: var(--text-color); }
     .input-row { display: flex; gap: 6px; }
     .input-row select { flex: 1; }
-    .input-row .btn-plus { width: auto; padding: 10px 14px; font-weight: 700; background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; cursor: pointer; }
-    .total-preview { margin-top: 12px; padding: 12px; background: #f1f8e9; border-radius: 8px; font-size: 13px; color: #555; display: flex; justify-content: space-between; align-items: center; }
-    .total-preview strong { font-size: 18px; color: #2e7d32; }
-    .btn-tambah { background: #2e7d32; color: #fff; border: none; font-weight: 600; margin-top: 14px; cursor: pointer; }
-    .btn-tambah:disabled { background: #a5d6a7; }
+    .input-row .btn-plus { width: auto; padding: 10px 14px; font-weight: 700; background: var(--primary-light); color: var(--primary); border: 1px solid var(--primary); cursor: pointer; }
+    .total-preview { margin-top: 12px; padding: 12px; background: var(--primary-light); border-radius: 8px; font-size: 13px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+    .total-preview strong { font-size: 18px; color: var(--primary); }
+    .btn-tambah { background: var(--primary); color: #fff; border: none; font-weight: 600; margin-top: 14px; cursor: pointer; }
+    .btn-tambah:disabled { opacity: 0.5; }
     .btn-keranjang { background: #ff9800; color: #fff; border: none; font-weight: 600; margin-top: 8px; cursor: pointer; padding: 10px; border-radius: 8px; }
-    #keranjangArea { display: none; margin-top: 16px; border-top: 1px dashed #ccc; padding-top: 12px; }
-    .keranjang-item { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 8px 0; border-bottom: 1px solid #eee; }
-    .keranjang-item .x { color: #c62828; background: none; border: none; font-weight: bold; cursor: pointer; font-size: 14px; width: auto; padding: 0 8px;}
-    .keranjang-total { display: flex; justify-content: space-between; font-weight: bold; font-size: 15px; margin-top: 12px; color: #2e7d32; }
+    #keranjangArea { display: none; margin-top: 16px; border-top: 1px dashed var(--border-color); padding-top: 12px; }
+    .keranjang-item { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--border-color); }
+    .keranjang-item .x { color: var(--danger); background: none; border: none; font-weight: bold; cursor: pointer; font-size: 14px; width: auto; padding: 0 8px;}
+    .keranjang-total { display: flex; justify-content: space-between; font-weight: bold; font-size: 15px; margin-top: 12px; color: var(--primary); }
     .status { font-size: 12px; margin-top: 8px; min-height: 16px; }
-    .status.ok { color: #2e7d32; }
-    .status.err { color: #c62828; }
+    .status.ok { color: var(--primary); }
+    .status.err { color: var(--danger); }
     .filter { display: flex; gap: 6px; margin-bottom: 10px; }
-    .filter button { flex: 1; padding: 6px; font-size: 12px; border-radius: 20px; border: 1px solid #ddd; background: #fff; cursor: pointer; }
-    .filter button.active { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+    .filter button { flex: 1; padding: 6px; font-size: 12px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-color); cursor: pointer; }
+    .filter button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .list { overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
-    .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; width: 100%; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-color); width: 100%; }
     .item .info { flex: 1; min-width: 0; padding-right: 10px; }
     .item .ket { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .item .meta { font-size: 11px; color: #888; margin-top: 4px; }
+    .item .meta { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
     .item .action-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
     .item .nominal { font-size: 14px; font-weight: 600; white-space: nowrap; }
-    .item .nominal.masuk { color: #2e7d32; }
-    .item .nominal.keluar { color: #c62828; }
-    .hapus { background: none; border: none; color: #c62828; cursor: pointer; padding: 0; font-size: 16px; width: auto; }
-    .empty { text-align: center; color: #aaa; font-size: 13px; padding: 20px; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+    .item .nominal.masuk { color: var(--primary); }
+    .item .nominal.keluar { color: var(--danger); }
+    .hapus { background: none; border: none; color: var(--danger); cursor: pointer; padding: 0; font-size: 16px; width: auto; }
+    .empty { text-align: center; color: var(--text-muted); font-size: 13px; padding: 20px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
     .modal.show { display: flex; }
-    .modal-content { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 340px; display: flex; flex-direction: column; max-height: 90vh; }
-    .modal-content h3 { font-size: 16px; margin-bottom: 8px; color: #2e7d32; }
+    .modal-content { background: var(--card-bg); border-radius: 14px; padding: 20px; width: 100%; max-width: 340px; display: flex; flex-direction: column; max-height: 90vh; }
+    .modal-content h3 { font-size: 16px; margin-bottom: 8px; color: var(--primary); }
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
     .modal-actions button { flex: 1; cursor: pointer; font-weight: 600; padding: 10px; border-radius: 8px; }
-    .modal-actions .batal { background: #eee; border: none; }
-    .modal-actions .simpan { background: #2e7d32; color: #fff; border: none; }
+    .modal-actions .batal { background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-color); }
+    .modal-actions .simpan { background: var(--primary); color: #fff; border: none; }
     .menu-section { margin-top: 12px; }
-    .menu-section h4 { font-size: 12px; color: #666; margin: 10px 0 6px; text-transform: uppercase; }
-    .menu-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #f9fafb; border-radius: 6px; margin-bottom: 4px; font-size: 13px; }
-    .menu-item .harga { color: #2e7d32; font-weight: 600; }
-    .menu-item .x { background: none; border: none; color: #c62828; cursor: pointer; width: auto; padding: 0 4px; font-size: 14px; }
-    .btn-kelola-menu { background: #fff; border: 1px dashed #a5d6a7; color: #2e7d32; font-size: 12px; padding: 10px; margin-top: 8px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    .btn-kelola-menu:hover { background: #f1f8e9; }
-    .btn-lihat-menu { width: 100%; padding: 10px; border-radius: 8px; background: #fff; border: 1px dashed #a5d6a7; color: #2e7d32; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; margin-top: 10px;}
+    .menu-section h4 { font-size: 12px; color: var(--text-muted); margin: 10px 0 6px; text-transform: uppercase; }
+    .menu-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: var(--input-bg); border-radius: 6px; margin-bottom: 4px; font-size: 13px; }
+    .menu-item .harga { color: var(--primary); font-weight: 600; }
+    .menu-item .x { background: none; border: none; color: var(--danger); cursor: pointer; width: auto; padding: 0 4px; font-size: 14px; }
+    .btn-kelola-menu { background: transparent; border: 1px dashed var(--primary); color: var(--primary); font-size: 12px; padding: 10px; margin-top: 8px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .btn-kelola-menu:hover { background: var(--primary-light); }
+    .btn-lihat-menu { width: 100%; padding: 10px; border-radius: 8px; background: transparent; border: 1px dashed var(--primary); color: var(--primary); font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; margin-top: 10px;}
     .logout-container { margin-top: 24px; margin-bottom: 10px; text-align: center; }
-    .btn-logout { width: 100%; padding: 14px; border-radius: 10px; background: #ffebee; color: #c62828; border: 1px solid #ffcdd2; font-size: 14px; font-weight: bold; cursor: pointer; }
+    .btn-logout { width: 100%; padding: 14px; border-radius: 10px; background: var(--danger-light); color: var(--danger); border: 1px solid var(--danger); font-size: 14px; font-weight: bold; cursor: pointer; }
   </style>
 </head>
 <body>
+
+<!-- TOMBOL NIGHT MODE -->
+<button id="themeToggle" onclick="toggleTheme()">🌙</button>
 
 <div id="loginScreen">
   <div class="login-box">
@@ -203,7 +244,6 @@
   <div class="modal" id="modalDaftarMenu">
     <div class="modal-content">
       <h3 style="margin-bottom: 10px;">📋 Daftar Menu</h3>
-      
       <div style="overflow-y: auto; max-height: 55vh; padding-right: 5px;">
         <div class="menu-section">
           <h4>🥤 Minuman</h4>
@@ -214,8 +254,7 @@
           <div id="listJajanan"><div class="empty">Memuat menu...</div></div>
         </div>
       </div>
-
-      <div class="modal-actions" style="margin-top: 15px; padding-top: 10px; border-top: 1px solid #eee;">
+      <div class="modal-actions" style="margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--border-color);">
         <button class="batal" onclick="tutupModalDaftarMenu()">Tutup</button>
         <button class="simpan" onclick="tutupModalDaftarMenu(); bukaModalMenu();">+ Tambah Menu</button>
       </div>
@@ -226,22 +265,17 @@
   <div class="modal" id="modalRiwayat">
     <div class="modal-content">
       <h3 style="margin-bottom: 10px;">📜 Riwayat Transaksi</h3>
-      
       <div class="filter">
         <button class="active" data-filter="semua" onclick="setFilter('semua', this)">Semua</button>
         <button data-filter="masuk" onclick="setFilter('masuk', this)">Masuk</button>
         <button data-filter="keluar" onclick="setFilter('keluar', this)">Keluar</button>
       </div>
-      
       <div class="list" id="list" style="overflow-y: auto; max-height: 45vh;"></div>
-      
       <button id="btnLihatTransaksi" class="btn-lihat-menu" onclick="toggleLihatTransaksi()" style="display: none; margin-bottom: 10px;">Tampilkan transaksi lainnya...</button>
-      
       <div style="display:flex; gap:8px; margin-bottom: 10px;">
-        <button onclick="muatData()" style="font-size:12px; padding:8px; cursor:pointer; background:#fff; border:1px solid #ddd;">🔄 Muat Ulang</button>
-        <button onclick="bukaSheet()" style="font-size:12px; padding:8px; cursor:pointer; background:#fff; border:1px solid #ddd;">📄 Buka Sheet</button>
+        <button onclick="muatData()" style="font-size:12px; padding:8px; cursor:pointer; background:var(--input-bg); border:1px solid var(--border-color); color:var(--text-color);">🔄 Muat Ulang</button>
+        <button onclick="bukaSheet()" style="font-size:12px; padding:8px; cursor:pointer; background:var(--input-bg); border:1px solid var(--border-color); color:var(--text-color);">📄 Buka Sheet</button>
       </div>
-
       <div class="modal-actions">
         <button class="batal" onclick="tutupModalRiwayat()">Tutup Riwayat</button>
       </div>
@@ -257,6 +291,20 @@
   
   let showAllTransaksi = false;
   let keranjang = []; 
+
+  // LOGIKA NIGHT MODE
+  function toggleTheme() {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+    localStorage.setItem('warung_theme', isDark ? 'dark' : 'light');
+  }
+
+  // Cek tema saat halaman dimuat
+  if (localStorage.getItem('warung_theme') === 'dark') {
+    document.body.classList.add('dark-mode');
+    document.getElementById('themeToggle').textContent = '☀️';
+  }
 
   window.onload = function() {
     document.getElementById('tglTransaksi').valueAsDate = new Date();
@@ -422,10 +470,10 @@
       <div class="keranjang-item">
         <div>
           <strong>${item.qty}x</strong> ${escapeHtml(item.nama)} <br>
-          <span style="font-size:11px;color:#888;">@ ${rupiah(item.harga)}</span>
+          <span style="font-size:11px;color:var(--text-muted);">@ ${rupiah(item.harga)}</span>
         </div>
         <div style="display:flex; align-items:center; gap:10px;">
-          <span style="font-weight:bold; color:#2e7d32;">${rupiah(item.harga * item.qty)}</span>
+          <span style="font-weight:bold; color:var(--primary);">${rupiah(item.harga * item.qty)}</span>
           <button class="x" onclick="hapusDariKeranjang(${index})">✕</button>
         </div>
       </div>
@@ -552,7 +600,7 @@
     document.getElementById('rekapKeluar').textContent = rupiah(keluar);
     const elUntung = document.getElementById('rekapUntung');
     elUntung.textContent = rupiah(untung);
-    elUntung.style.color = untung >= 0 ? '#2e7d32' : '#c62828';
+    elUntung.style.color = untung >= 0 ? 'var(--primary)' : 'var(--danger)';
   }
 
   function toggleLihatTransaksi() {
