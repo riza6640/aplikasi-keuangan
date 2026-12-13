@@ -1,177 +1,489 @@
-const SHEET_TRANSAKSI = 'Transaksi';
-const SHEET_MINUMAN   = 'Menu Minuman';
-const SHEET_JAJANAN   = 'Menu Jajanan';
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Keuangan Warung Teh</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #f4f6f8; color: #222; padding: 16px; max-width: 480px; margin: 0 auto; }
+    #loginScreen { position: fixed; inset: 0; background: #f4f6f8; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+    .login-box { background: #fff; padding: 30px 20px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.1); width: 100%; max-width: 340px; text-align: center; }
+    .login-box h1 { font-size: 22px; color: #2e7d32; margin-bottom: 5px; }
+    .login-box p { font-size: 13px; color: #777; margin-bottom: 20px; }
+    .login-box input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-size: 18px; text-align: center; letter-spacing: 4px; margin-bottom: 15px; }
+    .login-box button { width: 100%; padding: 12px; border-radius: 8px; border: none; background: #2e7d32; color: #fff; font-weight: bold; font-size: 15px; cursor: pointer; }
+    .error-msg { color: #c62828; font-size: 12px; margin-top: 10px; min-height: 16px; }
+    header { text-align: center; margin-bottom: 20px; }
+    header h1 { font-size: 22px; color: #2e7d32; margin-bottom: 4px; }
+    header p { font-size: 13px; color: #666; }
+    .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.05); margin-bottom: 14px; }
+    .saldo-label { font-size: 12px; color: #888; }
+    .saldo { font-size: 28px; font-weight: 700; margin: 4px 0 12px; }
+    .saldo.plus { color: #2e7d32; }
+    .saldo.minus { color: #c62828; }
+    .ringkasan { display: flex; gap: 10px; }
+    .ringkasan .box { flex: 1; padding: 10px; border-radius: 10px; }
+    .box.masuk { background: #e8f5e9; }
+    .box.keluar { background: #ffebee; }
+    .box .label { font-size: 11px; color: #666; }
+    .box .val { font-size: 15px; font-weight: 600; margin-top: 2px; }
+    .box.masuk .val { color: #2e7d32; }
+    .box.keluar .val { color: #c62828; }
+    .rekap-select { display: flex; gap: 8px; margin-bottom: 12px; }
+    .rekap-select select { flex: 1; }
+    .rekap-untung { background: #f1f8e9; padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .rekap-untung span { font-size: 13px; color: #555; font-weight: 500; }
+    .rekap-untung strong { font-size: 18px; color: #2e7d32; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tabs button { flex: 1; padding: 8px 4px; font-size: 12px; border-radius: 8px; border: 1px solid #ddd; background: #fff; cursor: pointer; }
+    .tabs button.active { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+    label { display: block; font-size: 12px; color: #555; margin: 10px 0 4px; font-weight: 500; }
+    input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; font-size: 14px; background: #fff; }
+    .input-row { display: flex; gap: 6px; }
+    .input-row select { flex: 1; }
+    .input-row .btn-plus { width: auto; padding: 10px 14px; font-weight: 700; background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; cursor: pointer; }
+    .total-preview { margin-top: 12px; padding: 12px; background: #f1f8e9; border-radius: 8px; font-size: 13px; color: #555; display: flex; justify-content: space-between; align-items: center; }
+    .total-preview strong { font-size: 18px; color: #2e7d32; }
+    .btn-tambah { background: #2e7d32; color: #fff; border: none; font-weight: 600; margin-top: 14px; cursor: pointer; }
+    .btn-tambah:disabled { background: #a5d6a7; }
+    .status { font-size: 12px; margin-top: 8px; min-height: 16px; }
+    .status.ok { color: #2e7d32; }
+    .status.err { color: #c62828; }
+    .filter { display: flex; gap: 6px; margin-bottom: 10px; }
+    .filter button { flex: 1; padding: 6px; font-size: 12px; border-radius: 20px; border: 1px solid #ddd; background: #fff; cursor: pointer; }
+    .filter button.active { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+    .list { max-height: 360px; overflow-y: auto; overflow-x: hidden; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; width: 100%; }
+    .item .info { flex: 1; min-width: 0; padding-right: 10px; }
+    .item .ket { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item .meta { font-size: 11px; color: #888; margin-top: 4px; }
+    .item .action-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .item .nominal { font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .item .nominal.masuk { color: #2e7d32; }
+    .item .nominal.keluar { color: #c62828; }
+    .hapus { background: none; border: none; color: #c62828; cursor: pointer; padding: 0; font-size: 16px; }
+    .empty { text-align: center; color: #aaa; font-size: 13px; padding: 20px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+    .modal.show { display: flex; }
+    .modal-content { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 340px; }
+    .modal-content h3 { font-size: 16px; margin-bottom: 8px; color: #2e7d32; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .modal-actions button { flex: 1; cursor: pointer; font-weight: 600; padding: 10px; border-radius: 8px; }
+    .modal-actions .batal { background: #eee; border: none; }
+    .modal-actions .simpan { background: #2e7d32; color: #fff; border: none; }
+    .menu-section { margin-top: 12px; }
+    .menu-section h4 { font-size: 12px; color: #666; margin: 10px 0 6px; text-transform: uppercase; }
+    .menu-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #f9fafb; border-radius: 6px; margin-bottom: 4px; font-size: 13px; }
+    .menu-item .harga { color: #2e7d32; font-weight: 600; }
+    .menu-item .x { background: none; border: none; color: #c62828; cursor: pointer; width: auto; padding: 0 4px; font-size: 14px; }
+    .btn-lihat-menu { width: 100%; padding: 10px; margin-top: 12px; border-radius: 8px; background: #fff; border: 1px dashed #a5d6a7; color: #2e7d32; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; }
+    .btn-lihat-menu:hover { background: #f1f8e9; }
+    .logout-container { margin-top: 24px; margin-bottom: 10px; text-align: center; }
+    .btn-logout { width: 100%; padding: 14px; border-radius: 10px; background: #ffebee; color: #c62828; border: 1px solid #ffcdd2; font-size: 14px; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
 
-// Tetap sediakan ini jika Anda masih ingin membuka versi Google-nya langsung
-function doGet() {
-  return HtmlService.createTemplateFromFile('Index')
-    .evaluate()
-    .setTitle('Aplikasi Keuangan Warung Teh')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-}
+<div id="loginScreen">
+  <div class="login-box">
+    <h1>🍵 Warung Teh</h1>
+    <p>Masukkan PIN untuk membuka</p>
+    <input type="password" id="pinInput" placeholder="****" maxlength="6" onkeypress="handleEnter(event)">
+    <button onclick="prosesLogin()">Masuk</button>
+    <div class="error-msg" id="loginError"></div>
+  </div>
+</div>
 
-// FUNGSI INI YANG MENERIMA PERINTAH DARI GITHUB
-function doPost(e) {
-  try {
-    const req = JSON.parse(e.postData.contents);
-    let result = {};
+<div id="appContent" style="display: none;">
+  <header>
+    <h1>🍵 Aplikasi Keuangan</h1>
+    <p>Warung Teh — Pilih menu, otomatis hitung total</p>
+  </header>
 
-    switch (req.action) {
-      case 'getDataByMonth': result = getDataByMonth(req.bulan, req.tahun); break;
-      case 'getAllMenu': result = getAllMenu(); break;
-      case 'addTransaction': result = addTransaction(req.payload); break;
-      case 'deleteTransaction': result = deleteTransaction(req.id); break;
-      case 'addMenu': result = addMenu(req.jenis, req.nama, req.harga); break;
-      case 'deleteMenu': result = deleteMenu(req.jenis, req.nama); break;
-      case 'getSheetUrl': result = { url: SpreadsheetApp.getActiveSpreadsheet().getUrl() }; break;
-      default: throw new Error('Aksi tidak dikenal');
-    }
-    return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ error: err.message })).setMimeType(ContentService.MimeType.JSON);
-  }
-}
+  <div class="card">
+    <div class="saldo-label">Total Saldo (Semua Waktu)</div>
+    <div class="saldo" id="saldo">Rp 0</div>
+  </div>
 
-function getSheet_(name) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(name);
-  if (!sheet) {
-    sheet = ss.insertSheet(name);
-    if (name === SHEET_TRANSAKSI) {
-      sheet.appendRow(['ID', 'Timestamp', 'Jenis', 'Keterangan', 'Nominal']);
+  <div class="card">
+    <h3 style="font-size:14px; margin-bottom:10px;">📅 Rekap Bulanan</h3>
+    <div class="rekap-select">
+      <select id="rekapBulan" onchange="muatData()"></select>
+      <select id="rekapTahun" onchange="muatData()"></select>
+    </div>
+    <div class="ringkasan">
+      <div class="box masuk"><div class="label">Masuk Bulan Ini</div><div class="val" id="rekapMasuk">Rp 0</div></div>
+      <div class="box keluar"><div class="label">Keluar Bulan Ini</div><div class="val" id="rekapKeluar">Rp 0</div></div>
+    </div>
+    <div class="rekap-untung">
+      <span>Keuntungan Bulan Ini</span>
+      <strong id="rekapUntung">Rp 0</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" data-tab="minuman" onclick="setTab('minuman', this)">🥤 Minuman</button>
+      <button class="tab" data-tab="jajanan" onclick="setTab('jajanan', this)">🍢 Jajanan</button>
+      <button class="tab" data-tab="keluar" onclick="setTab('keluar', this)">💸 Pengeluaran</button>
+    </div>
+
+    <label>Tanggal Transaksi</label>
+    <input type="date" id="tglTransaksi" style="margin-bottom: 12px;">
+
+    <div id="panelPemasukan">
+      <label>Pilih Menu</label>
+      <div class="input-row">
+        <select id="menuPilih" onchange="hitungTotal()"></select>
+        <button class="btn-plus" onclick="bukaModalMenu()">+</button>
+      </div>
+      <label>Jumlah</label>
+      <input type="number" id="qty" value="1" min="1" oninput="hitungTotal()">
+      <div class="total-preview"><span>Total</span><strong id="totalPreview">Rp 0</strong></div>
+      <button class="btn-tambah" id="btnSimpanMasuk" onclick="simpanPemasukan()">+ Simpan Pemasukan</button>
+    </div>
+
+    <div id="panelKeluar" style="display:none;">
+      <label>Keterangan</label>
+      <input type="text" id="ketKeluar" placeholder="Contoh: Beli stok teh & gula">
+      <label>Nominal (Rp)</label>
+      <input type="number" id="nominalKeluar" placeholder="0" min="0">
+      <button class="btn-tambah" id="btnSimpanKeluar" onclick="simpanPengeluaran()">+ Simpan Pengeluaran</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:14px;">📋 Daftar Menu</h3>
+      <button onclick="bukaModalMenu()" style="width:auto; padding:6px 12px; font-size:12px; background:#e8f5e9; color:#2e7d32; border:1px solid #a5d6a7; cursor:pointer; border-radius:20px;">+ Menu</button>
+    </div>
+    <div class="menu-section"><h4>🥤 Minuman</h4><div id="listMinuman"><div class="empty">Belum ada menu</div></div></div>
+    <div class="menu-section"><h4>🍢 Jajanan</h4><div id="listJajanan"><div class="empty">Belum ada menu</div></div></div>
+    <button id="btnLihatMenu" class="btn-lihat-menu" onclick="toggleLihatMenu()" style="display: none;">Lihat menu lainnya...</button>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size:14px;margin-bottom:10px;">Riwayat Transaksi</h3>
+    <div class="filter">
+      <button class="active" data-filter="semua" onclick="setFilter('semua', this)">Semua</button>
+      <button data-filter="masuk" onclick="setFilter('masuk', this)">Masuk</button>
+      <button data-filter="keluar" onclick="setFilter('keluar', this)">Keluar</button>
+    </div>
+    <div class="list" id="list"><div class="empty">Memuat data…</div></div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button onclick="muatData()" style="font-size:12px; padding:8px; cursor:pointer; background:#fff; border:1px solid #ddd;">🔄 Muat Ulang</button>
+      <button onclick="bukaSheet()" style="font-size:12px; padding:8px; cursor:pointer; background:#fff; border:1px solid #ddd;">📄 Buka Sheet</button>
+    </div>
+  </div>
+
+  <div class="logout-container">
+    <button class="btn-logout" onclick="prosesLogout()">🚪 Keluar dari Aplikasi</button>
+  </div>
+
+  <div class="modal" id="modalMenu">
+    <div class="modal-content">
+      <h3>➕ Tambah Menu Baru</h3>
+      <label>Jenis</label>
+      <select id="newJenis"><option value="minuman">Minuman</option><option value="jajanan">Jajanan</option></select>
+      <label>Nama Menu</label>
+      <input type="text" id="newNama" placeholder="Contoh: Es Teh">
+      <label>Harga (Rp)</label>
+      <input type="number" id="newHarga" placeholder="3000" min="0">
+      <div class="modal-actions">
+        <button class="batal" onclick="tutupModalMenu()">Batal</button>
+        <button class="simpan" onclick="simpanMenuBaru()">Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // URL WEB APP ANDA SUDAH DIMASUKKAN DI SINI
+  const URL_API = "https://script.google.com/macros/s/AKfycbzQihhZz_ALQDT2mCm_0hTSp6dtcqZ1_jM_VzHKqsYFBI89PKr1U5FNjctEgMwyzx7U/exec";
+
+  const PIN_RAHASIA = '1234'; 
+  const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  let showAllMenu = false;
+
+  window.onload = function() {
+    document.getElementById('tglTransaksi').valueAsDate = new Date();
+    inisialisasiDropdownRekap();
+
+    if (sessionStorage.getItem('warung_logged_in') === 'true') {
+      tampilkanAplikasi();
     } else {
-      sheet.appendRow(['Nama', 'Harga']);
+      document.getElementById('pinInput').focus();
     }
-    sheet.getRange(1, 1, 1, sheet.getLastColumn()).setFontWeight('bold');
-    sheet.setFrozenRows(1);
-  }
-  return sheet;
-}
-
-function getAllMenu() {
-  return {
-    minuman: readMenu_(SHEET_MINUMAN),
-    jajanan: readMenu_(SHEET_JAJANAN)
   };
-}
 
-function readMenu_(sheetName) {
-  const sheet = getSheet_(sheetName);
-  const values = sheet.getDataRange().getValues();
-  if (values.length <= 1) return [];
-  values.shift();
-  return values.map(r => ({ nama: String(r[0]), harga: Number(r[1]) || 0 })).filter(m => m.nama);
-}
+  function inisialisasiDropdownRekap() {
+    const selBulan = document.getElementById('rekapBulan');
+    const selTahun = document.getElementById('rekapTahun');
+    const now = new Date();
+    selBulan.innerHTML = NAMA_BULAN.map((b, i) => `<option value="${i}">${b}</option>`).join('');
+    selBulan.value = now.getMonth(); 
+    let thnHtml = '';
+    for (let i = now.getFullYear() - 2; i <= now.getFullYear() + 1; i++) thnHtml += `<option value="${i}">${i}</option>`;
+    selTahun.innerHTML = thnHtml;
+    selTahun.value = now.getFullYear();
+  }
 
-function addMenu(jenis, nama, harga) {
-  const lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(10000);
-    nama = String(nama || '').trim();
-    harga = Number(harga);
-    if (!nama) throw new Error('Nama menu wajib diisi');
-    if (!harga || harga <= 0) throw new Error('Harga harus lebih dari 0');
-    const sheetName = jenis === 'minuman' ? SHEET_MINUMAN : SHEET_JAJANAN;
-    const sheet = getSheet_(sheetName);
-    const existing = sheet.getDataRange().getValues().slice(1);
-    if (existing.some(r => String(r[0]).toLowerCase() === nama.toLowerCase())) throw new Error('Menu sudah ada');
-    sheet.appendRow([nama, harga]);
-    return { success: true };
-  } catch (err) {
-    return { success: false, error: err.message };
-  } finally { lock.releaseLock(); }
-}
+  function handleEnter(e) { if (e.key === 'Enter') prosesLogin(); }
 
-function deleteMenu(jenis, nama) {
-  const lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(10000);
-    const sheetName = jenis === 'minuman' ? SHEET_MINUMAN : SHEET_JAJANAN;
-    const sheet = getSheet_(sheetName);
-    const data = sheet.getDataRange().getValues();
-    for (let i = 1; i < data.length; i++) {
-      if (String(data[i][0]) === String(nama)) {
-        sheet.deleteRow(i + 1);
-        return { success: true };
-      }
+  function prosesLogin() {
+    const input = document.getElementById('pinInput').value;
+    const error = document.getElementById('loginError');
+    if (input === PIN_RAHASIA) {
+      sessionStorage.setItem('warung_logged_in', 'true');
+      error.textContent = '';
+      document.getElementById('pinInput').value = '';
+      tampilkanAplikasi();
+    } else {
+      error.textContent = 'PIN salah, silakan coba lagi.';
+      document.getElementById('pinInput').value = '';
     }
-    return { success: false, error: 'Menu tidak ditemukan' };
-  } catch (err) {
-    return { success: false, error: err.message };
-  } finally { lock.releaseLock(); }
-}
+  }
 
-function getDataByMonth(bulan, tahun) {
-  const sheet = getSheet_(SHEET_TRANSAKSI);
-  const values = sheet.getDataRange().getValues();
-  if (values.length <= 1) return { saldoTotal: 0, data: [] };
-  
-  values.shift();
-  const tz = Session.getScriptTimeZone();
-  
-  let totalMasuk = 0;
-  let totalKeluar = 0;
-  const dataBulanIni = [];
+  function prosesLogout() {
+    if (!confirm('Yakin ingin keluar dari aplikasi?')) return;
+    sessionStorage.removeItem('warung_logged_in');
+    location.reload();
+  }
 
-  values.forEach(row => {
-    const nominal = Number(row[4]) || 0;
-    const jenis = String(row[2]);
+  function tampilkanAplikasi() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appContent').style.display = 'block';
+    muatMenu();
+    muatData();
+  }
 
-    if (jenis === 'masuk') totalMasuk += nominal;
-    else if (jenis === 'keluar') totalKeluar += nominal;
+  let menu = { minuman: [], jajanan: [] };
+  let data = []; 
+  let tabAktif = 'minuman';
+  let filter = 'semua';
+  const rupiah = n => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
 
-    if (row[1]) {
-      const date = new Date(row[1]);
-      if (date.getMonth() === Number(bulan) && date.getFullYear() === Number(tahun)) {
-        dataBulanIni.push({
-          id: String(row[0]),
-          timestamp: Utilities.formatDate(date, tz, 'yyyy-MM-dd HH:mm:ss'),
-          jenis: jenis,
-          keterangan: String(row[3]),
-          nominal: nominal
-        });
-      }
+  async function callAPI(action, data = {}) {
+    try {
+      const res = await fetch(URL_API, {
+        method: 'POST',
+        body: JSON.stringify({ action, ...data })
+      });
+      return await res.json();
+    } catch (err) {
+      console.error(err);
+      alert('Gagal terhubung ke server. Periksa koneksi internet.');
+      return { error: err.message };
     }
-  });
+  }
 
-  return { saldoTotal: totalMasuk - totalKeluar, data: dataBulanIni };
-}
-
-function addTransaction(payload) {
-  const lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(10000);
-    if (!payload || !payload.keterangan || !payload.nominal || payload.nominal <= 0) throw new Error('Data tidak lengkap');
-    const sheet = getSheet_(SHEET_TRANSAKSI);
+  async function muatData() {
+    const bulan = parseInt(document.getElementById('rekapBulan').value);
+    const tahun = parseInt(document.getElementById('rekapTahun').value);
+    document.getElementById('list').innerHTML = '<div class="empty">Memuat data…</div>';
     
-    let tanggalTransaksi = payload.tanggal ? new Date(payload.tanggal) : new Date();
-    if (payload.tanggal) {
-      const now = new Date();
-      tanggalTransaksi.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
-    }
-    
-    sheet.appendRow([Utilities.getUuid(), tanggalTransaksi, payload.jenis, payload.keterangan, Number(payload.nominal)]);
-    return { success: true };
-  } catch (err) {
-    return { success: false, error: err.message };
-  } finally { lock.releaseLock(); }
-}
+    const res = await callAPI('getDataByMonth', { bulan, tahun });
+    if (res.error) { document.getElementById('list').innerHTML = `<div class="empty">Gagal: ${res.error}</div>`; return; }
 
-function deleteTransaction(id) {
-  const lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(10000);
-    const sheet = getSheet_(SHEET_TRANSAKSI);
-    const data = sheet.getDataRange().getValues();
-    for (let i = 1; i < data.length; i++) {
-      if (String(data[i][0]) === String(id)) {
-        sheet.deleteRow(i + 1);
-        return { success: true };
-      }
+    const s = document.getElementById('saldo'); 
+    s.textContent = rupiah(res.saldoTotal);
+    s.className = 'saldo ' + (res.saldoTotal >= 0 ? 'plus' : 'minus');
+    data = res.data || []; 
+    renderRekap(); 
+    renderRiwayat();
+  }
+
+  async function muatMenu() {
+    const res = await callAPI('getAllMenu');
+    if (res.error) return alert('Gagal memuat menu: ' + res.error);
+    menu.minuman = res.minuman || []; 
+    menu.jajanan = res.jajanan || []; 
+    renderMenu();
+  }
+
+  function toggleLihatMenu() {
+    showAllMenu = !showAllMenu;
+    renderMenu();
+  }
+
+  function renderMenu() {
+    const sel = document.getElementById('menuPilih');
+    const list = tabAktif === 'minuman' ? menu.minuman : menu.jajanan;
+    sel.innerHTML = list.length === 0 ? '<option value="">— Belum ada menu, klik + untuk tambah —</option>' : list.map(m => `<option value="${escapeHtml(m.nama)}">${escapeHtml(m.nama)} — ${rupiah(m.harga)}</option>`).join('');
+    hitungTotal();
+
+    const limit = 2;
+    const minumanTampil = showAllMenu ? menu.minuman : menu.minuman.slice(0, limit);
+    const jajananTampil = showAllMenu ? menu.jajanan : menu.jajanan.slice(0, limit);
+
+    document.getElementById('listMinuman').innerHTML = menu.minuman.length === 0 ? '<div class="empty">Belum ada menu</div>' : minumanTampil.map(m => menuItemHtml('minuman', m)).join('');
+    document.getElementById('listJajanan').innerHTML = menu.jajanan.length === 0 ? '<div class="empty">Belum ada menu</div>' : jajananTampil.map(m => menuItemHtml('jajanan', m)).join('');
+
+    const btnLihat = document.getElementById('btnLihatMenu');
+    const totalMenu = menu.minuman.length + menu.jajanan.length;
+    if (totalMenu > limit * 2) {
+      btnLihat.style.display = 'block';
+      btnLihat.textContent = showAllMenu ? 'Tutup daftar menu' : 'Lihat menu lainnya...';
+    } else {
+      btnLihat.style.display = 'none';
     }
-    return { success: false, error: 'Transaksi tidak ditemukan' };
-  } catch (err) {
-    return { success: false, error: err.message };
-  } finally { lock.releaseLock(); }
-}
+  }
+
+  function menuItemHtml(jenis, m) {
+    return `<div class="menu-item"><span>${escapeHtml(m.nama)}</span><div style="display:flex; align-items:center; gap:8px;"><span class="harga">${rupiah(m.harga)}</span><button class="x" onclick="hapusMenu('${jenis}','${escapeHtml(m.nama)}')">✕</button></div></div>`;
+  }
+
+  function hitungTotal() {
+    const m = menuSaatIni();
+    const qty = parseInt(document.getElementById('qty').value) || 0;
+    document.getElementById('totalPreview').textContent = rupiah((m ? m.harga : 0) * qty);
+  }
+
+  function menuSaatIni() {
+    const nama = document.getElementById('menuPilih').value;
+    return (tabAktif === 'minuman' ? menu.minuman : menu.jajanan).find(m => m.nama === nama);
+  }
+
+  async function simpanPemasukan() {
+    const btn = document.getElementById('btnSimpanMasuk');
+    const status = document.getElementById('status');
+    const m = menuSaatIni();
+    const qty = parseInt(document.getElementById('qty').value) || 0;
+    const tanggal = document.getElementById('tglTransaksi').value;
+    
+    if (!m) { status.textContent = 'Pilih menu dulu'; status.className = 'status err'; return; }
+    if (qty <= 0) { status.textContent = 'Jumlah harus > 0'; status.className = 'status err'; return; }
+    
+    const payload = { jenis: 'masuk', keterangan: 'Jual ' + qty + ' ' + m.nama, nominal: m.harga * qty, tanggal: tanggal };
+    btn.disabled = true; btn.textContent = 'Menyimpan…'; status.textContent = '';
+    
+    const res = await callAPI('addTransaction', { payload });
+    btn.disabled = false; btn.textContent = '+ Simpan Pemasukan';
+    
+    if (res.success) {
+      document.getElementById('qty').value = 1; 
+      document.getElementById('tglTransaksi').valueAsDate = new Date();
+      hitungTotal();
+      status.textContent = '✅ Tersimpan: ' + payload.keterangan + ' = ' + rupiah(payload.nominal); status.className = 'status ok'; muatData();
+    } else { status.textContent = '❌ ' + res.error; status.className = 'status err'; }
+  }
+
+  async function simpanPengeluaran() {
+    const btn = document.getElementById('btnSimpanKeluar');
+    const status = document.getElementById('status');
+    const ket = document.getElementById('ketKeluar').value.trim();
+    const nominal = parseInt(document.getElementById('nominalKeluar').value);
+    const tanggal = document.getElementById('tglTransaksi').value;
+
+    if (!ket) { status.textContent = 'Keterangan wajib diisi'; status.className = 'status err'; return; }
+    if (!nominal || nominal <= 0) { status.textContent = 'Nominal harus > 0'; status.className = 'status err'; return; }
+    
+    const payload = { jenis: 'keluar', keterangan: ket, nominal: nominal, tanggal: tanggal };
+    btn.disabled = true; btn.textContent = 'Menyimpan…'; status.textContent = '';
+    
+    const res = await callAPI('addTransaction', { payload });
+    btn.disabled = false; btn.textContent = '+ Simpan Pengeluaran';
+    
+    if (res.success) {
+      document.getElementById('ketKeluar').value = ''; 
+      document.getElementById('nominalKeluar').value = '';
+      document.getElementById('tglTransaksi').valueAsDate = new Date();
+      status.textContent = '✅ Pengeluaran tersimpan: ' + rupiah(nominal); status.className = 'status ok'; muatData();
+    } else { status.textContent = '❌ ' + res.error; status.className = 'status err'; }
+  }
+
+  function setTab(tab, btn) {
+    tabAktif = tab;
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panelPemasukan').style.display = tab === 'keluar' ? 'none' : 'block';
+    document.getElementById('panelKeluar').style.display = tab === 'keluar' ? 'block' : 'none';
+    if (tab !== 'keluar') renderMenu();
+    document.getElementById('status').textContent = '';
+  }
+
+  function bukaModalMenu() {
+    document.getElementById('modalMenu').classList.add('show');
+    document.getElementById('newJenis').value = tabAktif === 'keluar' ? 'minuman' : tabAktif;
+    document.getElementById('newNama').value = ''; document.getElementById('newHarga').value = '';
+    setTimeout(() => document.getElementById('newNama').focus(), 100);
+  }
+  function tutupModalMenu() { document.getElementById('modalMenu').classList.remove('show'); }
+
+  async function simpanMenuBaru() {
+    const jenis = document.getElementById('newJenis').value;
+    const nama = document.getElementById('newNama').value.trim();
+    const harga = parseInt(document.getElementById('newHarga').value);
+    if (!nama || !harga || harga <= 0) { alert('Nama & harga wajib diisi dengan benar'); return; }
+    
+    const res = await callAPI('addMenu', { jenis, nama, harga });
+    if (res.success) { tutupModalMenu(); muatMenu(); } else { alert('Gagal: ' + res.error); }
+  }
+
+  async function hapusMenu(jenis, nama) {
+    if (!confirm('Hapus menu "' + nama + '"?')) return;
+    const res = await callAPI('deleteMenu', { jenis, nama });
+    if (res.success) muatMenu(); else alert('Gagal: ' + res.error);
+  }
+
+  async function hapusTransaksi(id) {
+    if (!confirm('Hapus transaksi ini?')) return;
+    const res = await callAPI('deleteTransaction', { id });
+    if (res.success) muatData(); else alert('Gagal: ' + res.error);
+  }
+
+  function setFilter(f, btn) {
+    filter = f; document.querySelectorAll('.filter button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active'); renderRiwayat();
+  }
+
+  function renderRekap() {
+    const masuk = data.filter(t => t.jenis === 'masuk').reduce((a, b) => a + b.nominal, 0);
+    const keluar = data.filter(t => t.jenis === 'keluar').reduce((a, b) => a + b.nominal, 0);
+    const untung = masuk - keluar;
+    document.getElementById('rekapMasuk').textContent = rupiah(masuk);
+    document.getElementById('rekapKeluar').textContent = rupiah(keluar);
+    const elUntung = document.getElementById('rekapUntung');
+    elUntung.textContent = rupiah(untung);
+    elUntung.style.color = untung >= 0 ? '#2e7d32' : '#c62828';
+  }
+
+  function renderRiwayat() {
+    const list = document.getElementById('list');
+    const tampil = filter === 'semua' ? data : data.filter(t => t.jenis === filter);
+    if (tampil.length === 0) { list.innerHTML = '<div class="empty">Belum ada transaksi di bulan ini</div>'; return; }
+    
+    list.innerHTML = tampil.map(t => {
+      const ket = (t.keterangan && t.keterangan.trim() !== '') ? t.keterangan : 'Tanpa Keterangan';
+      let tgl = '';
+      if (t.timestamp) {
+        const d = new Date(t.timestamp);
+        tgl = d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ', ' + 
+              d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
+      }
+      return `<div class="item">
+                <div class="info">
+                  <div class="ket">${escapeHtml(ket)}</div>
+                  <div class="meta">${tgl}</div>
+                </div>
+                <div class="action-right">
+                  <div class="nominal ${t.jenis}">${t.jenis === 'masuk' ? '+' : '-'} ${rupiah(t.nominal)}</div>
+                  <button class="hapus" onclick="hapusTransaksi('${t.id}')">✕</button>
+                </div>
+              </div>`;
+    }).join('');
+  }
+
+  function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+  
+  async function bukaSheet() { 
+    const res = await callAPI('getSheetUrl');
+    if (res.url) window.open(res.url, '_blank'); 
+  }
+
+  setInterval(() => { if (sessionStorage.getItem('warung_logged_in') === 'true') muatData(); }, 30000);
+</script>
+</body>
+</html>
