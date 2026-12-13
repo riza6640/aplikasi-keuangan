@@ -59,7 +59,7 @@
     .filter { display: flex; gap: 6px; margin-bottom: 10px; }
     .filter button { flex: 1; padding: 6px; font-size: 12px; border-radius: 20px; border: 1px solid #ddd; background: #fff; cursor: pointer; }
     .filter button.active { background: #2e7d32; color: #fff; border-color: #2e7d32; }
-    .list { flex: 1; overflow-y: auto; overflow-x: hidden; min-height: 0; padding-right: 4px; }
+    .list { overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
     .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; width: 100%; }
     .item .info { flex: 1; min-width: 0; padding-right: 10px; }
     .item .ket { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -72,9 +72,9 @@
     .empty { text-align: center; color: #aaa; font-size: 13px; padding: 20px; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
     .modal.show { display: flex; }
-    .modal-content { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 340px; display: flex; flex-direction: column; }
-    .modal-content h3 { font-size: 16px; margin-bottom: 8px; color: #2e7d32; flex-shrink: 0; }
-    .modal-actions { display: flex; gap: 8px; margin-top: 14px; flex-shrink: 0; }
+    .modal-content { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 340px; display: flex; flex-direction: column; max-height: 90vh; }
+    .modal-content h3 { font-size: 16px; margin-bottom: 8px; color: #2e7d32; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
     .modal-actions button { flex: 1; cursor: pointer; font-weight: 600; padding: 10px; border-radius: 8px; }
     .modal-actions .batal { background: #eee; border: none; }
     .modal-actions .simpan { background: #2e7d32; color: #fff; border: none; }
@@ -196,10 +196,10 @@
   </div>
 
   <div class="modal" id="modalDaftarMenu">
-    <div class="modal-content" style="height: 80vh; max-height: 80vh;">
-      <h3 style="margin-bottom: 15px;">📋 Daftar Menu</h3>
+    <div class="modal-content">
+      <h3 style="margin-bottom: 10px;">📋 Daftar Menu</h3>
       
-      <div style="overflow-y: auto; flex: 1; min-height: 0; padding-right: 5px;">
+      <div style="overflow-y: auto; max-height: 55vh; padding-right: 5px;">
         <div class="menu-section">
           <h4>🥤 Minuman</h4>
           <div id="listMinuman"><div class="empty">Belum ada menu</div></div>
@@ -218,25 +218,25 @@
   </div>
 
   <div class="modal" id="modalRiwayat">
-    <div class="modal-content" style="height: 85vh; max-height: 85vh;">
+    <div class="modal-content">
       <h3 style="margin-bottom: 10px;">📜 Riwayat Transaksi</h3>
       
-      <div class="filter" style="flex-shrink: 0;">
+      <div class="filter">
         <button class="active" data-filter="semua" onclick="setFilter('semua', this)">Semua</button>
         <button data-filter="masuk" onclick="setFilter('masuk', this)">Masuk</button>
         <button data-filter="keluar" onclick="setFilter('keluar', this)">Keluar</button>
       </div>
       
-      <div class="list" id="list" style="flex: 1; min-height: 0; overflow-y: auto;"></div>
+      <div class="list" id="list" style="overflow-y: auto; max-height: 45vh;"></div>
       
-      <button id="btnLihatTransaksi" class="btn-lihat-menu" onclick="toggleLihatTransaksi()" style="display: none; flex-shrink: 0; margin-bottom: 5px;">Tampilkan transaksi lainnya...</button>
+      <button id="btnLihatTransaksi" class="btn-lihat-menu" onclick="toggleLihatTransaksi()" style="display: none; margin-bottom: 10px;">Tampilkan transaksi lainnya...</button>
       
-      <div style="display:flex; gap:8px; margin-top:10px; flex-shrink: 0;">
+      <div style="display:flex; gap:8px; margin-bottom: 10px;">
         <button onclick="muatData()" style="font-size:12px; padding:8px; cursor:pointer; background:#fff; border:1px solid #ddd;">🔄 Muat Ulang</button>
         <button onclick="bukaSheet()" style="font-size:12px; padding:8px; cursor:pointer; background:#fff; border:1px solid #ddd;">📄 Buka Sheet</button>
       </div>
 
-      <div class="modal-actions" style="margin-top: 15px; flex-shrink: 0;">
+      <div class="modal-actions">
         <button class="batal" onclick="tutupModalRiwayat()">Tutup Riwayat</button>
       </div>
     </div>
