@@ -78,7 +78,6 @@
     .menu-item .harga { color: #2e7d32; font-weight: 600; }
     .menu-item .x { background: none; border: none; color: #c62828; cursor: pointer; width: auto; padding: 0 4px; font-size: 14px; }
     
-    /* STYLE TOMBOL LIHAT MENU & TRANSAKSI */
     .btn-lihat-menu { width: 100%; padding: 10px; margin-top: 12px; border-radius: 8px; background: #fff; border: 1px dashed #a5d6a7; color: #2e7d32; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; }
     .btn-lihat-menu:hover { background: #f1f8e9; }
     
@@ -176,7 +175,6 @@
     </div>
     <div class="list" id="list"><div class="empty">Memuat data…</div></div>
     
-    <!-- TOMBOL TAMPILKAN TRANSAKSI LAINNYA -->
     <button id="btnLihatTransaksi" class="btn-lihat-menu" onclick="toggleLihatTransaksi()" style="display: none; margin-bottom: 12px;">Tampilkan transaksi lainnya...</button>
 
     <div style="display:flex; gap:8px; margin-top:12px;">
@@ -213,7 +211,7 @@
   const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   
   let showAllMenu = false;
-  let showAllTransaksi = false; // Variabel baru untuk melacak status riwayat
+  let showAllTransaksi = false; 
 
   window.onload = function() {
     document.getElementById('tglTransaksi').valueAsDate = new Date();
@@ -298,7 +296,11 @@
     const s = document.getElementById('saldo'); 
     s.textContent = rupiah(res.saldoTotal);
     s.className = 'saldo ' + (res.saldoTotal >= 0 ? 'plus' : 'minus');
+    
+    // AMBIL DATA DAN URUTKAN DARI YANG TERBARU KE TERLAMA
     data = res.data || []; 
+    data.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
     renderRekap(); 
     renderRiwayat();
   }
@@ -447,8 +449,6 @@
     filter = f; 
     document.querySelectorAll('.filter button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active'); 
-    
-    // Reset status lihat transaksi setiap kali filter diubah
     showAllTransaksi = false;
     renderRiwayat();
   }
@@ -481,7 +481,6 @@
       return; 
     }
     
-    // Logika Membatasi Hanya 2 Transaksi Tampil
     const limit = 2;
     const ditampilkan = showAllTransaksi ? tampil : tampil.slice(0, limit);
 
@@ -505,7 +504,6 @@
               </div>`;
     }).join('');
 
-    // Sembunyikan/Tampilkan Tombol "Tampilkan Transaksi Lainnya"
     if (tampil.length > limit) {
       btnLihat.style.display = 'block';
       btnLihat.textContent = showAllTransaksi ? 'Sembunyikan transaksi lainnya' : 'Tampilkan transaksi lainnya...';
