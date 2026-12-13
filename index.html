@@ -77,8 +77,11 @@
     .menu-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #f9fafb; border-radius: 6px; margin-bottom: 4px; font-size: 13px; }
     .menu-item .harga { color: #2e7d32; font-weight: 600; }
     .menu-item .x { background: none; border: none; color: #c62828; cursor: pointer; width: auto; padding: 0 4px; font-size: 14px; }
+    
+    /* STYLE TOMBOL LIHAT MENU & TRANSAKSI */
     .btn-lihat-menu { width: 100%; padding: 10px; margin-top: 12px; border-radius: 8px; background: #fff; border: 1px dashed #a5d6a7; color: #2e7d32; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; }
     .btn-lihat-menu:hover { background: #f1f8e9; }
+    
     .logout-container { margin-top: 24px; margin-bottom: 10px; text-align: center; }
     .btn-logout { width: 100%; padding: 14px; border-radius: 10px; background: #ffebee; color: #c62828; border: 1px solid #ffcdd2; font-size: 14px; font-weight: bold; cursor: pointer; }
   </style>
@@ -172,6 +175,10 @@
       <button data-filter="keluar" onclick="setFilter('keluar', this)">Keluar</button>
     </div>
     <div class="list" id="list"><div class="empty">Memuat data…</div></div>
+    
+    <!-- TOMBOL TAMPILKAN TRANSAKSI LAINNYA -->
+    <button id="btnLihatTransaksi" class="btn-lihat-menu" onclick="toggleLihatTransaksi()" style="display: none; margin-bottom: 12px;">Tampilkan transaksi lainnya...</button>
+
     <div style="display:flex; gap:8px; margin-top:12px;">
       <button onclick="muatData()" style="font-size:12px; padding:8px; cursor:pointer; background:#fff; border:1px solid #ddd;">🔄 Muat Ulang</button>
       <button onclick="bukaSheet()" style="font-size:12px; padding:8px; cursor:pointer; background:#fff; border:1px solid #ddd;">📄 Buka Sheet</button>
@@ -200,12 +207,13 @@
 </div>
 
 <script>
-  // URL WEB APP ANDA SUDAH DIMASUKKAN DI SINI
   const URL_API = "https://script.google.com/macros/s/AKfycbzQihhZz_ALQDT2mCm_0hTSp6dtcqZ1_jM_VzHKqsYFBI89PKr1U5FNjctEgMwyzx7U/exec";
 
   const PIN_RAHASIA = '1234'; 
   const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  
   let showAllMenu = false;
+  let showAllTransaksi = false; // Variabel baru untuk melacak status riwayat
 
   window.onload = function() {
     document.getElementById('tglTransaksi').valueAsDate = new Date();
@@ -303,6 +311,7 @@
     renderMenu();
   }
 
+  /* ============ LOGIKA MENU ============ */
   function toggleLihatMenu() {
     showAllMenu = !showAllMenu;
     renderMenu();
@@ -435,8 +444,13 @@
   }
 
   function setFilter(f, btn) {
-    filter = f; document.querySelectorAll('.filter button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active'); renderRiwayat();
+    filter = f; 
+    document.querySelectorAll('.filter button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active'); 
+    
+    // Reset status lihat transaksi setiap kali filter diubah
+    showAllTransaksi = false;
+    renderRiwayat();
   }
 
   function renderRekap() {
@@ -450,12 +464,28 @@
     elUntung.style.color = untung >= 0 ? '#2e7d32' : '#c62828';
   }
 
+  /* ============ LOGIKA RIWAYAT TRANSAKSI ============ */
+  function toggleLihatTransaksi() {
+    showAllTransaksi = !showAllTransaksi;
+    renderRiwayat();
+  }
+
   function renderRiwayat() {
     const list = document.getElementById('list');
     const tampil = filter === 'semua' ? data : data.filter(t => t.jenis === filter);
-    if (tampil.length === 0) { list.innerHTML = '<div class="empty">Belum ada transaksi di bulan ini</div>'; return; }
+    const btnLihat = document.getElementById('btnLihatTransaksi');
+
+    if (tampil.length === 0) { 
+      list.innerHTML = '<div class="empty">Belum ada transaksi di bulan ini</div>'; 
+      btnLihat.style.display = 'none';
+      return; 
+    }
     
-    list.innerHTML = tampil.map(t => {
+    // Logika Membatasi Hanya 2 Transaksi Tampil
+    const limit = 2;
+    const ditampilkan = showAllTransaksi ? tampil : tampil.slice(0, limit);
+
+    list.innerHTML = ditampilkan.map(t => {
       const ket = (t.keterangan && t.keterangan.trim() !== '') ? t.keterangan : 'Tanpa Keterangan';
       let tgl = '';
       if (t.timestamp) {
@@ -474,6 +504,14 @@
                 </div>
               </div>`;
     }).join('');
+
+    // Sembunyikan/Tampilkan Tombol "Tampilkan Transaksi Lainnya"
+    if (tampil.length > limit) {
+      btnLihat.style.display = 'block';
+      btnLihat.textContent = showAllTransaksi ? 'Sembunyikan transaksi lainnya' : 'Tampilkan transaksi lainnya...';
+    } else {
+      btnLihat.style.display = 'none';
+    }
   }
 
   function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
