@@ -199,6 +199,9 @@
 
     <div id="panelPemasukan">
       <label>Pilih Menu</label>
+      <!-- KOLOM PENCARIAN MENU -->
+      <input type="text" id="cariMenu" placeholder="🔍 Ketik nama menu untuk mencari..." oninput="renderMenu()" style="margin-bottom: 6px;">
+      
       <div class="input-row">
         <select id="menuPilih" onchange="hitungTotal()"></select>
         <button class="btn-plus" onclick="bukaModalMenu()">+</button>
@@ -272,18 +275,15 @@
     <div class="modal-content">
       <h3 style="margin-bottom: 10px;">📋 Daftar Menu</h3>
       
-      <!-- TAB UNTUK MINUMAN / JAJANAN -->
       <div class="tabs" style="margin-bottom: 10px;">
         <button id="tabMenuMinuman" class="active" onclick="setMenuTab('minuman')">🥤 Minuman</button>
         <button id="tabMenuJajanan" onclick="setMenuTab('jajanan')">🍢 Jajanan</button>
       </div>
 
       <div style="overflow-y: auto; max-height: 45vh; padding-right: 5px;">
-        <!-- Bagian Minuman -->
         <div id="sectionMinuman">
           <div id="listMinuman"><div class="empty">Memuat menu...</div></div>
         </div>
-        <!-- Bagian Jajanan -->
         <div id="sectionJajanan" style="display: none;">
           <div id="listJajanan"><div class="empty">Memuat menu...</div></div>
         </div>
@@ -439,9 +439,16 @@
   }
 
   function renderMenu() {
+    const keyword = (document.getElementById('cariMenu')?.value || '').toLowerCase().trim();
+    const fullList = tabAktif === 'minuman' ? menu.minuman : menu.jajanan;
+    const filteredList = fullList.filter(m => m.nama.toLowerCase().includes(keyword));
+
     const sel = document.getElementById('menuPilih');
-    const list = tabAktif === 'minuman' ? menu.minuman : menu.jajanan;
-    sel.innerHTML = list.length === 0 ? '<option value="">— Belum ada menu, klik + untuk tambah —</option>' : list.map(m => `<option value="${escapeHtml(m.nama)}">${escapeHtml(m.nama)} — ${rupiah(m.harga)}</option>`).join('');
+    if (filteredList.length === 0) {
+      sel.innerHTML = '<option value="">— Menu tidak ditemukan —</option>';
+    } else {
+      sel.innerHTML = filteredList.map(m => `<option value="${escapeHtml(m.nama)}">${escapeHtml(m.nama)} — ${rupiah(m.harga)}</option>`).join('');
+    }
     hitungTotal();
 
     document.getElementById('listMinuman').innerHTML = menu.minuman.length === 0 ? '<div class="empty">Belum ada menu</div>' : menu.minuman.map(m => menuItemHtml('minuman', m)).join('');
@@ -629,7 +636,11 @@
     btn.classList.add('active');
     document.getElementById('panelPemasukan').style.display = tab === 'keluar' ? 'none' : 'block';
     document.getElementById('panelKeluar').style.display = tab === 'keluar' ? 'block' : 'none';
-    if (tab !== 'keluar') renderMenu();
+    if (tab !== 'keluar') {
+      const cariEl = document.getElementById('cariMenu');
+      if (cariEl) cariEl.value = '';
+      renderMenu();
+    }
     document.getElementById('status').textContent = '';
   }
 
