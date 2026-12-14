@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aplikasi Keuangan Warung Teh</title>
-  <!-- Memanggil file CSS -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -128,20 +127,28 @@
     </div>
   </div>
 
-  <!-- MODAL DAFTAR MENU -->
+  <!-- MODAL DAFTAR MENU (DENGAN TAB) -->
   <div class="modal" id="modalDaftarMenu">
     <div class="modal-content">
       <h3 style="margin-bottom: 10px;">📋 Daftar Menu</h3>
-      <div style="overflow-y: auto; max-height: 55vh; padding-right: 5px;">
-        <div class="menu-section">
-          <h4>🥤 Minuman</h4>
+      
+      <!-- TAB UNTUK MINUMAN / JAJANAN -->
+      <div class="tabs" style="margin-bottom: 10px;">
+        <button class="active" onclick="setMenuTab('minuman', this)">🥤 Minuman</button>
+        <button onclick="setMenuTab('jajanan', this)">🍢 Jajanan</button>
+      </div>
+
+      <div style="overflow-y: auto; max-height: 45vh; padding-right: 5px;">
+        <!-- Bagian Minuman -->
+        <div id="sectionMinuman">
           <div id="listMinuman"><div class="empty">Memuat menu...</div></div>
         </div>
-        <div class="menu-section">
-          <h4>🍢 Jajanan</h4>
+        <!-- Bagian Jajanan -->
+        <div id="sectionJajanan" style="display: none;">
           <div id="listJajanan"><div class="empty">Memuat menu...</div></div>
         </div>
       </div>
+
       <div class="modal-actions" style="margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--border-color);">
         <button class="batal" onclick="tutupModalDaftarMenu()">Tutup</button>
         <button class="simpan" onclick="tutupModalDaftarMenu(); bukaModalMenu();">+ Tambah Menu</button>
@@ -172,7 +179,6 @@
 
 </div>
 
-<!-- Memanggil file JavaScript -->
 <script src="script.js"></script>
 </body>
 </html>
