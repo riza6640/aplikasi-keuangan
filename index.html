@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aplikasi Keuangan Warung Teh</title>
   <style>
-    /* VARIABEL WARNA UNTUK LIGHT MODE */
     :root {
       --bg-color: #f4f6f8;
       --card-bg: #ffffff;
@@ -21,8 +20,6 @@
       --warning: #ff9800;
       --warning-light: #fff3e0;
     }
-
-    /* VARIABEL WARNA UNTUK DARK MODE */
     body.dark-mode {
       --bg-color: #121212;
       --card-bg: #1e1e1e;
@@ -38,7 +35,6 @@
       --warning: #ffb74d;
       --warning-light: #3e2b18;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
     body { background: var(--bg-color); color: var(--text-color); padding: 16px; max-width: 480px; margin: 0 auto; transition: background 0.3s, color 0.3s; }
     
@@ -48,8 +44,6 @@
       font-size: 20px; width: 40px; height: 40px; border-radius: 50%;
       cursor: pointer; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center;
     }
-
-    /* LOGIN */
     #loginScreen { position: fixed; inset: 0; background: var(--bg-color); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; padding: 20px; transition: background 0.3s; }
     .login-box { background: var(--card-bg); padding: 30px 20px; border-radius: 14px; box-shadow: var(--shadow); width: 100%; max-width: 340px; text-align: center; }
     .login-box h1 { font-size: 22px; color: var(--primary); margin-bottom: 5px; }
@@ -57,8 +51,6 @@
     .login-box input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 18px; text-align: center; letter-spacing: 4px; margin-bottom: 15px; background: var(--input-bg); color: var(--text-color); }
     .login-box button { width: 100%; padding: 12px; border-radius: 8px; border: none; background: var(--primary); color: #fff; font-weight: bold; font-size: 15px; cursor: pointer; }
     .error-msg { color: var(--danger); font-size: 12px; margin-top: 10px; min-height: 16px; }
-
-    /* APLIKASI */
     header { text-align: center; margin-bottom: 20px; }
     header h1 { font-size: 22px; color: var(--primary); margin-bottom: 4px; }
     header p { font-size: 13px; color: var(--text-muted); }
@@ -93,13 +85,10 @@
     .btn-tambah { background: var(--primary); color: #fff; border: none; font-weight: 600; margin-top: 14px; cursor: pointer; }
     .btn-tambah:disabled { opacity: 0.5; }
     .btn-keranjang { background: var(--warning); color: #fff; border: none; font-weight: 600; margin-top: 8px; cursor: pointer; padding: 10px; border-radius: 8px; }
-    
-    /* KERANJANG & KEMBALIAN */
     #keranjangArea { display: none; margin-top: 16px; border-top: 1px dashed var(--border-color); padding-top: 12px; }
     .keranjang-item { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--border-color); }
     .keranjang-item .x { color: var(--danger); background: none; border: none; font-weight: bold; cursor: pointer; font-size: 14px; width: auto; padding: 0 8px;}
     .keranjang-total { display: flex; justify-content: space-between; font-weight: bold; font-size: 15px; margin-top: 12px; color: var(--primary); }
-    
     .box-pembayaran { margin-top: 15px; background: var(--warning-light); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); }
     .box-pembayaran label { color: var(--text-color); margin-top: 0; }
     .box-pembayaran input { font-size: 18px; font-weight: bold; border: 2px solid var(--warning); }
@@ -108,7 +97,10 @@
     #uangKembalian { color: var(--text-muted); }
     #uangKembalian.plus { color: var(--primary); }
     #uangKembalian.minus { color: var(--danger); }
-
+    
+    #boxHutang { display: none; margin-top: 10px; padding: 10px; background: var(--danger-light); border-radius: 8px; border: 1px dashed var(--danger); }
+    #boxHutang label { color: var(--danger); font-weight: 700; margin-top: 0; }
+    
     .status { font-size: 12px; margin-top: 8px; min-height: 16px; }
     .status.ok { color: var(--primary); }
     .status.err { color: var(--danger); }
@@ -142,6 +134,7 @@
     .btn-kelola-menu { background: transparent; border: 1px dashed var(--primary); color: var(--primary); font-size: 12px; padding: 10px; margin-top: 8px; border-radius: 8px; cursor: pointer; font-weight: 600; }
     .btn-kelola-menu:hover { background: var(--primary-light); }
     .btn-lihat-menu { width: 100%; padding: 10px; border-radius: 8px; background: transparent; border: 1px dashed var(--primary); color: var(--primary); font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; margin-top: 10px;}
+    .btn-lunasi { background: var(--primary); color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; width: auto; }
     .logout-container { margin-top: 24px; margin-bottom: 10px; text-align: center; }
     .btn-logout { width: 100%; padding: 14px; border-radius: 10px; background: var(--danger-light); color: var(--danger); border: 1px solid var(--danger); font-size: 14px; font-weight: bold; cursor: pointer; }
   </style>
@@ -194,14 +187,12 @@
       <button class="tab" data-tab="keluar" onclick="setTab('keluar', this)">💸 Pengeluaran</button>
     </div>
 
-    <label>Tanggal Transaksi</label>
+    <label>Tanggal Transaksi (WIB)</label>
     <input type="date" id="tglTransaksi" style="margin-bottom: 12px;">
 
     <div id="panelPemasukan">
       <label>Pilih Menu</label>
-      <!-- KOLOM PENCARIAN MENU -->
       <input type="text" id="cariMenu" placeholder="🔍 Ketik nama menu untuk mencari..." oninput="renderMenu()" style="margin-bottom: 6px;">
-      
       <div class="input-row">
         <select id="menuPilih" onchange="hitungTotal()"></select>
         <button class="btn-plus" onclick="bukaModalMenu()">+</button>
@@ -229,6 +220,11 @@
             <span>Kembalian:</span>
             <strong id="uangKembalian">Rp 0</strong>
           </div>
+          
+          <div id="boxHutang">
+            <label>⚠️ Uang Kurang — Catat sebagai Hutang</label>
+            <input type="text" id="namaHutang" placeholder="Nama Pembeli (wajib diisi)">
+          </div>
         </div>
 
         <button class="btn-tambah" id="btnSimpanMasuk" onclick="simpanPemasukan()">+ Simpan Semua Pemasukan</button>
@@ -245,15 +241,15 @@
     <div class="status" id="status"></div>
   </div>
 
-  <div class="card" style="padding: 12px;">
+  <div class="card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
     <button class="btn-kelola-menu" style="margin-top: 0; font-size: 13px; padding: 12px;" onclick="bukaModalRiwayat()">📜 Lihat Riwayat Transaksi</button>
+    <button class="btn-kelola-menu" style="margin-top: 0; font-size: 13px; padding: 12px; color: var(--danger); border-color: var(--danger);" onclick="bukaModalHutang()">💰 Daftar Hutang</button>
   </div>
 
   <div class="logout-container">
     <button class="btn-logout" onclick="prosesLogout()">🚪 Keluar dari Aplikasi</button>
   </div>
 
-  <!-- MODAL TAMBAH MENU -->
   <div class="modal" id="modalMenu">
     <div class="modal-content">
       <h3>➕ Tambah Menu Baru</h3>
@@ -270,16 +266,13 @@
     </div>
   </div>
 
-  <!-- MODAL DAFTAR MENU (DENGAN TAB) -->
   <div class="modal" id="modalDaftarMenu">
     <div class="modal-content">
       <h3 style="margin-bottom: 10px;">📋 Daftar Menu</h3>
-      
       <div class="tabs" style="margin-bottom: 10px;">
         <button id="tabMenuMinuman" class="active" onclick="setMenuTab('minuman')">🥤 Minuman</button>
         <button id="tabMenuJajanan" onclick="setMenuTab('jajanan')">🍢 Jajanan</button>
       </div>
-
       <div style="overflow-y: auto; max-height: 45vh; padding-right: 5px;">
         <div id="sectionMinuman">
           <div id="listMinuman"><div class="empty">Memuat menu...</div></div>
@@ -288,7 +281,6 @@
           <div id="listJajanan"><div class="empty">Memuat menu...</div></div>
         </div>
       </div>
-
       <div class="modal-actions" style="margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--border-color);">
         <button class="batal" onclick="tutupModalDaftarMenu()">Tutup</button>
         <button class="simpan" onclick="tutupModalDaftarMenu(); bukaModalMenu();">+ Tambah Menu</button>
@@ -296,7 +288,6 @@
     </div>
   </div>
 
-  <!-- MODAL RIWAYAT TRANSAKSI -->
   <div class="modal" id="modalRiwayat">
     <div class="modal-content">
       <h3 style="margin-bottom: 10px;">📜 Riwayat Transaksi</h3>
@@ -317,32 +308,75 @@
     </div>
   </div>
 
+  <div class="modal" id="modalHutang">
+    <div class="modal-content">
+      <h3 style="margin-bottom: 10px;">💰 Daftar Hutang</h3>
+      <div id="listHutang" style="overflow-y: auto; max-height: 55vh;"><div class="empty">Memuat...</div></div>
+      <div class="modal-actions">
+        <button class="batal" onclick="tutupModalHutang()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
   const URL_API = "https://script.google.com/macros/s/AKfycbzQihhZz_ALQDT2mCm_0hTSp6dtcqZ1_jM_VzHKqsYFBI89PKr1U5FNjctEgMwyzx7U/exec";
   const PIN_RAHASIA = '1234'; 
   const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const WIB_OFFSET = 7 * 60 * 60 * 1000;
   
   let showAllTransaksi = false;
   let keranjang = []; 
 
+  /* ============ HELPER WIB ============ */
+  function getWibNow() {
+    const now = new Date();
+    const wib = new Date(now.getTime() + WIB_OFFSET);
+    return {
+      year: wib.getUTCFullYear(),
+      month: wib.getUTCMonth(),
+      day: wib.getUTCDate(),
+      hour: wib.getUTCHours(),
+      minute: wib.getUTCMinutes(),
+      second: wib.getUTCSeconds()
+    };
+  }
+
+  function getTodayWibString() {
+    const w = getWibNow();
+    const m = String(w.month + 1).padStart(2, '0');
+    const d = String(w.day).padStart(2, '0');
+    return `${w.year}-${m}-${d}`;
+  }
+
+  function getTanggalLengkapWib() {
+    const tanggalInput = document.getElementById('tglTransaksi').value;
+    const w = getWibNow();
+    if (!tanggalInput) {
+      const utcMs = Date.UTC(w.year, w.month, w.day, w.hour, w.minute, w.second) - WIB_OFFSET;
+      return new Date(utcMs).toISOString();
+    }
+    const [y, m, d] = tanggalInput.split('-').map(Number);
+    const utcMs = Date.UTC(y, m - 1, d, w.hour, w.minute, w.second) - WIB_OFFSET;
+    return new Date(utcMs).toISOString();
+  }
+
+  /* ============ THEME ============ */
   function toggleTheme() {
     document.body.classList.toggle('dark-mode');
     const isDark = document.body.classList.contains('dark-mode');
     document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
     localStorage.setItem('warung_theme', isDark ? 'dark' : 'light');
   }
-
   if (localStorage.getItem('warung_theme') === 'dark') {
     document.body.classList.add('dark-mode');
     document.getElementById('themeToggle').textContent = '☀️';
   }
 
   window.onload = function() {
-    document.getElementById('tglTransaksi').valueAsDate = new Date();
+    document.getElementById('tglTransaksi').value = getTodayWibString();
     inisialisasiDropdownRekap();
-
     if (sessionStorage.getItem('warung_logged_in') === 'true') {
       tampilkanAplikasi();
     } else {
@@ -353,17 +387,16 @@
   function inisialisasiDropdownRekap() {
     const selBulan = document.getElementById('rekapBulan');
     const selTahun = document.getElementById('rekapTahun');
-    const now = new Date();
+    const w = getWibNow();
     selBulan.innerHTML = NAMA_BULAN.map((b, i) => `<option value="${i}">${b}</option>`).join('');
-    selBulan.value = now.getMonth(); 
+    selBulan.value = w.month; 
     let thnHtml = '';
-    for (let i = now.getFullYear() - 2; i <= now.getFullYear() + 1; i++) thnHtml += `<option value="${i}">${i}</option>`;
+    for (let i = w.year - 2; i <= w.year + 1; i++) thnHtml += `<option value="${i}">${i}</option>`;
     selTahun.innerHTML = thnHtml;
-    selTahun.value = now.getFullYear();
+    selTahun.value = w.year;
   }
 
   function handleEnter(e) { if (e.key === 'Enter') prosesLogin(); }
-
   function prosesLogin() {
     const input = document.getElementById('pinInput').value;
     const error = document.getElementById('loginError');
@@ -377,13 +410,11 @@
       document.getElementById('pinInput').value = '';
     }
   }
-
   function prosesLogout() {
     if (!confirm('Yakin ingin keluar dari aplikasi?')) return;
     sessionStorage.removeItem('warung_logged_in');
     location.reload();
   }
-
   function tampilkanAplikasi() {
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('appContent').style.display = 'block';
@@ -415,17 +446,12 @@
     const bulan = parseInt(document.getElementById('rekapBulan').value);
     const tahun = parseInt(document.getElementById('rekapTahun').value);
     document.getElementById('list').innerHTML = '<div class="empty">Memuat data…</div>';
-    
     const res = await callAPI('getDataByMonth', { bulan, tahun });
     if (res.error) { document.getElementById('list').innerHTML = `<div class="empty">Gagal: ${res.error}</div>`; return; }
-
     const s = document.getElementById('saldo'); 
     s.textContent = rupiah(res.saldoTotal);
     s.className = 'saldo ' + (res.saldoTotal >= 0 ? 'plus' : 'minus');
-    
     data = res.data || []; 
-    data.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-
     renderRekap(); 
     renderRiwayat();
   }
@@ -442,7 +468,6 @@
     const keyword = (document.getElementById('cariMenu')?.value || '').toLowerCase().trim();
     const fullList = tabAktif === 'minuman' ? menu.minuman : menu.jajanan;
     const filteredList = fullList.filter(m => m.nama.toLowerCase().includes(keyword));
-
     const sel = document.getElementById('menuPilih');
     if (filteredList.length === 0) {
       sel.innerHTML = '<option value="">— Menu tidak ditemukan —</option>';
@@ -450,7 +475,6 @@
       sel.innerHTML = filteredList.map(m => `<option value="${escapeHtml(m.nama)}">${escapeHtml(m.nama)} — ${rupiah(m.harga)}</option>`).join('');
     }
     hitungTotal();
-
     document.getElementById('listMinuman').innerHTML = menu.minuman.length === 0 ? '<div class="empty">Belum ada menu</div>' : menu.minuman.map(m => menuItemHtml('minuman', m)).join('');
     document.getElementById('listJajanan').innerHTML = menu.jajanan.length === 0 ? '<div class="empty">Belum ada menu</div>' : menu.jajanan.map(m => menuItemHtml('jajanan', m)).join('');
   }
@@ -460,17 +484,12 @@
     const btnJaj = document.getElementById('tabMenuJajanan');
     const secMin = document.getElementById('sectionMinuman');
     const secJaj = document.getElementById('sectionJajanan');
-
     if (tab === 'minuman') {
-      btnMin.classList.add('active');
-      btnJaj.classList.remove('active');
-      secMin.style.display = 'block';
-      secJaj.style.display = 'none';
+      btnMin.classList.add('active'); btnJaj.classList.remove('active');
+      secMin.style.display = 'block'; secJaj.style.display = 'none';
     } else {
-      btnMin.classList.remove('active');
-      btnJaj.classList.add('active');
-      secMin.style.display = 'none';
-      secJaj.style.display = 'block';
+      btnMin.classList.remove('active'); btnJaj.classList.add('active');
+      secMin.style.display = 'none'; secJaj.style.display = 'block';
     }
   }
 
@@ -492,17 +511,14 @@
   function tambahKeKeranjang() {
     const m = menuSaatIni();
     const qty = parseInt(document.getElementById('qty').value) || 0;
-
     if (!m) { alert('Pilih menu terlebih dahulu!'); return; }
     if (qty <= 0) { alert('Jumlah pesanan harus lebih dari 0!'); return; }
-
     const existingIndex = keranjang.findIndex(item => item.nama === m.nama);
     if (existingIndex !== -1) {
       keranjang[existingIndex].qty += qty;
     } else {
       keranjang.push({ nama: m.nama, harga: m.harga, qty: qty });
     }
-
     document.getElementById('qty').value = 1;
     hitungTotal();
     renderKeranjang();
@@ -517,17 +533,16 @@
     const area = document.getElementById('keranjangArea');
     const list = document.getElementById('listKeranjang');
     const elTotal = document.getElementById('totalKeranjang');
-
     if (keranjang.length === 0) {
       area.style.display = 'none';
       document.getElementById('uangDibayar').value = '';
       document.getElementById('uangKembalian').textContent = 'Rp 0';
       document.getElementById('uangKembalian').className = '';
+      document.getElementById('boxHutang').style.display = 'none';
+      document.getElementById('namaHutang').value = '';
       return;
     }
-
     area.style.display = 'block';
-    
     list.innerHTML = keranjang.map((item, index) => `
       <div class="keranjang-item">
         <div>
@@ -540,10 +555,8 @@
         </div>
       </div>
     `).join('');
-
     const total = keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
     elTotal.textContent = rupiah(total);
-    
     hitungKembalian();
   }
 
@@ -552,52 +565,63 @@
     const dibayar = parseInt(document.getElementById('uangDibayar').value) || 0;
     const kembalian = dibayar - total;
     const elKembalian = document.getElementById('uangKembalian');
+    const boxHutang = document.getElementById('boxHutang');
 
     if (dibayar === 0) {
       elKembalian.textContent = 'Rp 0';
       elKembalian.className = '';
+      boxHutang.style.display = 'none';
     } else if (kembalian >= 0) {
       elKembalian.textContent = rupiah(kembalian);
       elKembalian.className = 'plus';
+      boxHutang.style.display = 'none';
     } else {
       elKembalian.textContent = 'Kurang ' + rupiah(Math.abs(kembalian));
       elKembalian.className = 'minus';
+      boxHutang.style.display = 'block';
     }
   }
 
   async function simpanPemasukan() {
     if (keranjang.length === 0) { alert('Keranjang masih kosong'); return; }
-
     const btn = document.getElementById('btnSimpanMasuk');
     const status = document.getElementById('status');
-    const tanggal = document.getElementById('tglTransaksi').value;
-    
     const totalBayar = keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
     const dibayar = parseInt(document.getElementById('uangDibayar').value) || 0;
     
-    if (dibayar > 0 && dibayar < totalBayar) {
-      if (!confirm('Uang yang dibayar kurang dari total belanja. Lanjutkan simpan?')) return;
-    }
-
     let detailPesanan = keranjang.map(item => `${item.qty} ${item.nama}`).join(', ');
+    let keterangan;
     
-    if (dibayar > 0) {
+    if (dibayar > 0 && dibayar < totalBayar) {
+      // HUTANG
+      const nama = document.getElementById('namaHutang').value.trim();
+      if (!nama) {
+        status.textContent = '❌ Isi nama pembeli untuk catatan hutang!';
+        status.className = 'status err';
+        document.getElementById('namaHutang').focus();
+        return;
+      }
+      const sisa = totalBayar - dibayar;
+      keterangan = `Jual: ${detailPesanan} [HUTANG - ${nama} - Sisa Rp${sisa} - Bayar Rp${dibayar}]`;
+    } else if (dibayar > totalBayar) {
       const kembalian = dibayar - totalBayar;
-      detailPesanan += ` (Bayar: ${dibayar}, Kembali: ${kembalian})`;
+      keterangan = `Jual: ${detailPesanan} (Bayar: ${dibayar}, Kembali: ${kembalian})`;
+    } else {
+      keterangan = `Jual: ${detailPesanan}`;
     }
 
-    const payload = { jenis: 'masuk', keterangan: 'Jual: ' + detailPesanan, nominal: totalBayar, tanggal: tanggal };
+    const tanggalISO = getTanggalLengkapWib();
+    const payload = { jenis: 'masuk', keterangan: keterangan, nominal: totalBayar, tanggal: tanggalISO };
 
     btn.disabled = true; btn.textContent = 'Menyimpan…'; status.textContent = '';
-    
     const res = await callAPI('addTransaction', { payload });
     btn.disabled = false; btn.textContent = '+ Simpan Semua Pemasukan';
     
     if (res.success) {
       keranjang = [];
       renderKeranjang();
-      document.getElementById('tglTransaksi').valueAsDate = new Date();
-      status.textContent = `✅ Tersimpan: ${detailPesanan}`; 
+      document.getElementById('tglTransaksi').value = getTodayWibString();
+      status.textContent = `✅ Tersimpan: ${keterangan}`; 
       status.className = 'status ok'; 
       muatData();
     } else { 
@@ -611,12 +635,11 @@
     const status = document.getElementById('status');
     const ket = document.getElementById('ketKeluar').value.trim();
     const nominal = parseInt(document.getElementById('nominalKeluar').value);
-    const tanggal = document.getElementById('tglTransaksi').value;
-
     if (!ket) { status.textContent = 'Keterangan wajib diisi'; status.className = 'status err'; return; }
     if (!nominal || nominal <= 0) { status.textContent = 'Nominal harus > 0'; status.className = 'status err'; return; }
     
-    const payload = { jenis: 'keluar', keterangan: ket, nominal: nominal, tanggal: tanggal };
+    const tanggalISO = getTanggalLengkapWib();
+    const payload = { jenis: 'keluar', keterangan: ket, nominal: nominal, tanggal: tanggalISO };
     btn.disabled = true; btn.textContent = 'Menyimpan…'; status.textContent = '';
     
     const res = await callAPI('addTransaction', { payload });
@@ -625,7 +648,7 @@
     if (res.success) {
       document.getElementById('ketKeluar').value = ''; 
       document.getElementById('nominalKeluar').value = '';
-      document.getElementById('tglTransaksi').valueAsDate = new Date();
+      document.getElementById('tglTransaksi').value = getTodayWibString();
       status.textContent = '✅ Pengeluaran tersimpan: ' + rupiah(nominal); status.className = 'status ok'; muatData();
     } else { status.textContent = '❌ ' + res.error; status.className = 'status err'; }
   }
@@ -651,22 +674,56 @@
     setTimeout(() => document.getElementById('newNama').focus(), 100);
   }
   function tutupModalMenu() { document.getElementById('modalMenu').classList.remove('show'); }
-
-  function bukaModalDaftarMenu() { 
-    document.getElementById('modalDaftarMenu').classList.add('show'); 
-    setMenuTab('minuman'); 
-  }
+  function bukaModalDaftarMenu() { document.getElementById('modalDaftarMenu').classList.add('show'); setMenuTab('minuman'); }
   function tutupModalDaftarMenu() { document.getElementById('modalDaftarMenu').classList.remove('show'); }
-
   function bukaModalRiwayat() { document.getElementById('modalRiwayat').classList.add('show'); }
   function tutupModalRiwayat() { document.getElementById('modalRiwayat').classList.remove('show'); }
+  function bukaModalHutang() { document.getElementById('modalHutang').classList.add('show'); muatHutang(); }
+  function tutupModalHutang() { document.getElementById('modalHutang').classList.remove('show'); }
+
+  async function muatHutang() {
+    const list = document.getElementById('listHutang');
+    list.innerHTML = '<div class="empty">Memuat data hutang...</div>';
+    const res = await callAPI('getHutangList');
+    if (res.error) { list.innerHTML = `<div class="empty">Gagal: ${res.error}</div>`; return; }
+    if (!res || res.length === 0) { list.innerHTML = '<div class="empty">🎉 Tidak ada hutang!</div>'; return; }
+    
+    list.innerHTML = res.map(h => {
+      const tgl = h.timestamp ? new Date(h.timestamp.replace(' ', 'T') + '+07:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+      return `<div class="item">
+        <div class="info">
+          <div class="ket">${escapeHtml(h.keterangan)}</div>
+          <div class="meta">${tgl}</div>
+        </div>
+        <div class="action-right">
+          <button class="btn-lunasi" onclick="lunasiHutang('${h.id}')">LUNAS</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  async function lunasiHutang(id) {
+    if (!confirm('Tandai hutang ini LUNAS (sudah dibayar)?\n\nSaldo tidak berubah karena nilai penjualan sudah tercatat saat transaksi.')) return;
+    const res = await callAPI('getHutangList');
+    if (res.error) return alert('Gagal: ' + res.error);
+    const hutang = res.find(h => h.id === id);
+    if (!hutang) return alert('Hutang tidak ditemukan');
+    const newKeterangan = hutang.keterangan.replace('[HUTANG', '[LUNAS');
+    const upd = await callAPI('updateKeterangan', { id, keterangan: newKeterangan });
+    if (upd.success) {
+      alert('✅ Hutang ditandai LUNAS');
+      muatHutang();
+      muatData();
+    } else {
+      alert('Gagal: ' + upd.error);
+    }
+  }
 
   async function simpanMenuBaru() {
     const jenis = document.getElementById('newJenis').value;
     const nama = document.getElementById('newNama').value.trim();
     const harga = parseInt(document.getElementById('newHarga').value);
     if (!nama || !harga || harga <= 0) { alert('Nama & harga wajib diisi dengan benar'); return; }
-    
     const res = await callAPI('addMenu', { jenis, nama, harga });
     if (res.success) { tutupModalMenu(); muatMenu(); } else { alert('Gagal: ' + res.error); }
   }
@@ -711,16 +768,13 @@
     const list = document.getElementById('list');
     const tampil = filter === 'semua' ? data : data.filter(t => t.jenis === filter);
     const btnLihat = document.getElementById('btnLihatTransaksi');
-
     if (tampil.length === 0) { 
       list.innerHTML = '<div class="empty">Belum ada transaksi di bulan ini</div>'; 
       btnLihat.style.display = 'none';
       return; 
     }
-    
     const limit = 2;
     const ditampilkan = showAllTransaksi ? tampil : tampil.slice(0, limit);
-
     list.innerHTML = ditampilkan.map(t => {
       const ket = (t.keterangan && t.keterangan.trim() !== '') ? t.keterangan : 'Tanpa Keterangan';
       let tgl = '';
@@ -729,9 +783,10 @@
         tgl = d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ', ' + 
               d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
       }
+      const warnaKet = ket.includes('[HUTANG') ? 'color: var(--danger); font-weight: 600;' : '';
       return `<div class="item">
                 <div class="info">
-                  <div class="ket">${escapeHtml(ket)}</div>
+                  <div class="ket" style="${warnaKet}">${escapeHtml(ket)}</div>
                   <div class="meta">${tgl}</div>
                 </div>
                 <div class="action-right">
@@ -740,7 +795,6 @@
                 </div>
               </div>`;
     }).join('');
-
     if (tampil.length > limit) {
       btnLihat.style.display = 'block';
       btnLihat.textContent = showAllTransaksi ? 'Sembunyikan transaksi lainnya' : 'Tampilkan transaksi lainnya...';
