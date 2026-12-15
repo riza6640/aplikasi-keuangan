@@ -92,8 +92,6 @@
     #uangKembalian { color: var(--text-muted); }
     #uangKembalian.plus { color: var(--primary); }
     #uangKembalian.minus { color: var(--danger); }
-    #boxHutang { display: none; margin-top: 10px; padding: 10px; background: var(--danger-light); border-radius: 8px; border: 1px dashed var(--danger); }
-    #boxHutang label { color: var(--danger); font-weight: 700; margin-top: 0; }
     .status { font-size: 12px; margin-top: 8px; min-height: 16px; }
     .status.ok { color: var(--primary); }
     .status.err { color: var(--danger); }
@@ -127,7 +125,6 @@
     .btn-kelola-menu { background: transparent; border: 1px dashed var(--primary); color: var(--primary); font-size: 12px; padding: 10px; margin-top: 8px; border-radius: 8px; cursor: pointer; font-weight: 600; }
     .btn-kelola-menu:hover { background: var(--primary-light); }
     .btn-lihat-menu { width: 100%; padding: 10px; border-radius: 8px; background: transparent; border: 1px dashed var(--primary); color: var(--primary); font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; margin-top: 10px;}
-    .btn-lunasi { background: var(--primary); color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; width: auto; }
     .logout-container { margin-top: 24px; margin-bottom: 10px; text-align: center; }
     .btn-logout { width: 100%; padding: 14px; border-radius: 10px; background: var(--danger-light); color: var(--danger); border: 1px solid var(--danger); font-size: 14px; font-weight: bold; cursor: pointer; }
   </style>
@@ -210,10 +207,6 @@
             <span>Kembalian:</span>
             <strong id="uangKembalian">Rp 0</strong>
           </div>
-          <div id="boxHutang">
-            <label>⚠️ Uang Kurang — Catat sebagai Hutang</label>
-            <input type="text" id="namaHutang" placeholder="Nama Pembeli (wajib diisi)">
-          </div>
         </div>
         <button class="btn-tambah" id="btnSimpanMasuk" onclick="simpanPemasukan()">+ Simpan Semua Pemasukan</button>
       </div>
@@ -229,15 +222,15 @@
     <div class="status" id="status"></div>
   </div>
 
-  <div class="card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+  <div class="card" style="padding: 12px;">
     <button class="btn-kelola-menu" style="margin-top: 0; font-size: 13px; padding: 12px;" onclick="bukaModalRiwayat()">📜 Lihat Riwayat Transaksi</button>
-    <button class="btn-kelola-menu" style="margin-top: 0; font-size: 13px; padding: 12px; color: var(--danger); border-color: var(--danger);" onclick="bukaModalHutang()">💰 Daftar Hutang</button>
   </div>
 
   <div class="logout-container">
     <button class="btn-logout" onclick="prosesLogout()">🚪 Keluar dari Aplikasi</button>
   </div>
 
+  <!-- MODAL TAMBAH MENU -->
   <div class="modal" id="modalMenu">
     <div class="modal-content">
       <h3>➕ Tambah Menu Baru</h3>
@@ -254,6 +247,7 @@
     </div>
   </div>
 
+  <!-- MODAL DAFTAR MENU -->
   <div class="modal" id="modalDaftarMenu">
     <div class="modal-content">
       <h3 style="margin-bottom: 10px;">📋 Daftar Menu</h3>
@@ -276,6 +270,7 @@
     </div>
   </div>
 
+  <!-- MODAL RIWAYAT TRANSAKSI -->
   <div class="modal" id="modalRiwayat">
     <div class="modal-content">
       <h3 style="margin-bottom: 10px;">📜 Riwayat Transaksi</h3>
@@ -292,16 +287,6 @@
       </div>
       <div class="modal-actions">
         <button class="batal" onclick="tutupModalRiwayat()">Tutup Riwayat</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal" id="modalHutang">
-    <div class="modal-content">
-      <h3 style="margin-bottom: 10px;">💰 Daftar Hutang</h3>
-      <div id="listHutang" style="overflow-y: auto; max-height: 55vh;"><div class="empty">Memuat...</div></div>
-      <div class="modal-actions">
-        <button class="batal" onclick="tutupModalHutang()">Tutup</button>
       </div>
     </div>
   </div>
@@ -350,8 +335,8 @@
     return new Date(utcMs).toISOString();
   }
 
-  /* ============ HELPER FORMAT TANGGAL ============ */
-  // Input: "yyyy-MM-dd HH:mm:ss" (jam WIB yang tersimpan di sheet)
+  /* ============ FORMAT TANGGAL ============ */
+  // Input: "yyyy-MM-dd HH:mm:ss" (jam WIB dari sheet)
   // Output: "Senin, 16 Desember 2026, 19.45"
   function formatTanggalWib(str) {
     if (!str) return '';
@@ -361,7 +346,6 @@
     const [y, m, d] = datePart.split('-').map(Number);
     const [h, mi] = timePart.split(':').map(Number);
     if (!y || !m || !d) return str;
-    // Anggap ini wall-clock WIB, konstruksi Date lewat UTC supaya terbaca persis sama
     const dt = new Date(Date.UTC(y, m - 1, d, h || 0, mi || 0, 0));
     const hari = dt.toLocaleDateString('id-ID', { weekday: 'long', timeZone: 'UTC' });
     const tgl = dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -547,8 +531,6 @@
       document.getElementById('uangDibayar').value = '';
       document.getElementById('uangKembalian').textContent = 'Rp 0';
       document.getElementById('uangKembalian').className = '';
-      document.getElementById('boxHutang').style.display = 'none';
-      document.getElementById('namaHutang').value = '';
       return;
     }
     area.style.display = 'block';
@@ -574,19 +556,15 @@
     const dibayar = parseInt(document.getElementById('uangDibayar').value) || 0;
     const kembalian = dibayar - total;
     const elKembalian = document.getElementById('uangKembalian');
-    const boxHutang = document.getElementById('boxHutang');
     if (dibayar === 0) {
       elKembalian.textContent = 'Rp 0';
       elKembalian.className = '';
-      boxHutang.style.display = 'none';
     } else if (kembalian >= 0) {
       elKembalian.textContent = rupiah(kembalian);
       elKembalian.className = 'plus';
-      boxHutang.style.display = 'none';
     } else {
       elKembalian.textContent = 'Kurang ' + rupiah(Math.abs(kembalian));
       elKembalian.className = 'minus';
-      boxHutang.style.display = 'block';
     }
   }
 
@@ -597,28 +575,19 @@
     const totalBayar = keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
     const dibayar = parseInt(document.getElementById('uangDibayar').value) || 0;
     
-    let detailPesanan = keranjang.map(item => `${item.qty} ${item.nama}`).join(', ');
-    let keterangan;
-    
     if (dibayar > 0 && dibayar < totalBayar) {
-      const nama = document.getElementById('namaHutang').value.trim();
-      if (!nama) {
-        status.textContent = '❌ Isi nama pembeli untuk catatan hutang!';
-        status.className = 'status err';
-        document.getElementById('namaHutang').focus();
-        return;
-      }
-      const sisa = totalBayar - dibayar;
-      keterangan = `Jual: ${detailPesanan} [HUTANG - ${nama} - Sisa Rp${sisa} - Bayar Rp${dibayar}]`;
-    } else if (dibayar > totalBayar) {
+      if (!confirm('Uang yang dibayar kurang dari total belanja. Lanjutkan simpan?')) return;
+    }
+
+    let detailPesanan = keranjang.map(item => `${item.qty} ${item.nama}`).join(', ');
+    
+    if (dibayar > 0) {
       const kembalian = dibayar - totalBayar;
-      keterangan = `Jual: ${detailPesanan} (Bayar: ${dibayar}, Kembali: ${kembalian})`;
-    } else {
-      keterangan = `Jual: ${detailPesanan}`;
+      detailPesanan += ` (Bayar: ${dibayar}, Kembali: ${kembalian})`;
     }
 
     const tanggalISO = getTanggalLengkapWib();
-    const payload = { jenis: 'masuk', keterangan: keterangan, nominal: totalBayar, tanggal: tanggalISO };
+    const payload = { jenis: 'masuk', keterangan: 'Jual: ' + detailPesanan, nominal: totalBayar, tanggal: tanggalISO };
 
     btn.disabled = true; btn.textContent = 'Menyimpan…'; status.textContent = '';
     const res = await callAPI('addTransaction', { payload });
@@ -628,7 +597,7 @@
       keranjang = [];
       renderKeranjang();
       document.getElementById('tglTransaksi').value = getTodayWibString();
-      status.textContent = `✅ Tersimpan: ${keterangan}`; 
+      status.textContent = `✅ Tersimpan: Jual: ${detailPesanan}`; 
       status.className = 'status ok'; 
       muatData();
     } else { 
@@ -685,46 +654,6 @@
   function tutupModalDaftarMenu() { document.getElementById('modalDaftarMenu').classList.remove('show'); }
   function bukaModalRiwayat() { document.getElementById('modalRiwayat').classList.add('show'); }
   function tutupModalRiwayat() { document.getElementById('modalRiwayat').classList.remove('show'); }
-  function bukaModalHutang() { document.getElementById('modalHutang').classList.add('show'); muatHutang(); }
-  function tutupModalHutang() { document.getElementById('modalHutang').classList.remove('show'); }
-
-  async function muatHutang() {
-    const list = document.getElementById('listHutang');
-    list.innerHTML = '<div class="empty">Memuat data hutang...</div>';
-    const res = await callAPI('getHutangList');
-    if (res.error) { list.innerHTML = `<div class="empty">Gagal: ${res.error}</div>`; return; }
-    if (!res || res.length === 0) { list.innerHTML = '<div class="empty">🎉 Tidak ada hutang!</div>'; return; }
-    
-    list.innerHTML = res.map(h => {
-      const tgl = formatTanggalWib(h.timestamp);
-      return `<div class="item">
-        <div class="info">
-          <div class="ket">${escapeHtml(h.keterangan)}</div>
-          <div class="meta">${tgl}</div>
-        </div>
-        <div class="action-right">
-          <button class="btn-lunasi" onclick="lunasiHutang('${h.id}')">LUNAS</button>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  async function lunasiHutang(id) {
-    if (!confirm('Tandai hutang ini LUNAS (sudah dibayar)?\n\nSaldo tidak berubah karena nilai penjualan sudah tercatat saat transaksi.')) return;
-    const res = await callAPI('getHutangList');
-    if (res.error) return alert('Gagal: ' + res.error);
-    const hutang = res.find(h => h.id === id);
-    if (!hutang) return alert('Hutang tidak ditemukan');
-    const newKeterangan = hutang.keterangan.replace('[HUTANG', '[LUNAS');
-    const upd = await callAPI('updateKeterangan', { id, keterangan: newKeterangan });
-    if (upd.success) {
-      alert('✅ Hutang ditandai LUNAS');
-      muatHutang();
-      muatData();
-    } else {
-      alert('Gagal: ' + upd.error);
-    }
-  }
 
   async function simpanMenuBaru() {
     const jenis = document.getElementById('newJenis').value;
@@ -785,10 +714,9 @@
     list.innerHTML = ditampilkan.map(t => {
       const ket = (t.keterangan && t.keterangan.trim() !== '') ? t.keterangan : 'Tanpa Keterangan';
       const tgl = formatTanggalWib(t.timestamp);
-      const warnaKet = ket.includes('[HUTANG') ? 'color: var(--danger); font-weight: 600;' : '';
       return `<div class="item">
                 <div class="info">
-                  <div class="ket" style="${warnaKet}">${escapeHtml(ket)}</div>
+                  <div class="ket">${escapeHtml(ket)}</div>
                   <div class="meta">${tgl}</div>
                 </div>
                 <div class="action-right">
