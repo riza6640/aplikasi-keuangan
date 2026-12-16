@@ -5,7 +5,7 @@ const WIB_OFFSET = 7 * 60 * 60 * 1000;
 
 let showAllTransaksi = false;
 let keranjang = []; 
-let lastAutoDate = null; // tanggal terakhir yang di-set otomatis oleh aplikasi
+let lastAutoDate = null;
 
 /* ============ HELPER WIB ============ */
 function getWibNow() {
@@ -28,7 +28,6 @@ function getTodayWibString() {
   return `${d}/${m}/${w.year}`;
 }
 
-/* Auto-format dd/mm/yyyy saat mengetik */
 function maskTanggalInput(el) {
   let v = el.value.replace(/\D/g, '');
   if (v.length >= 2) v = v.slice(0, 2) + '/' + v.slice(2);
@@ -36,7 +35,6 @@ function maskTanggalInput(el) {
   el.value = v.slice(0, 10);
 }
 
-/* Parse dd/mm/yyyy → {d, m, y} */
 function parseTanggalInputWib(str) {
   if (!str) return null;
   const parts = str.split('/');
@@ -67,7 +65,6 @@ function getTanggalLengkapWib() {
   return new Date(utcMs).toISOString();
 }
 
-/* Format untuk tampilan riwayat: "Senin, 16 Desember 2026, 19.45" */
 function formatTanggalWib(str) {
   if (!str) return '';
   const parts = String(str).split(' ');
@@ -83,26 +80,20 @@ function formatTanggalWib(str) {
   return `${hari}, ${tgl}, ${jam}`;
 }
 
-/* ================================================================
-   AUTO-GANTI TANGGAL SAAT SIMPAN (hanya jika lewat jam 00:05 WIB)
-   ================================================================ */
 function refreshTanggalJikaLewatTengahMalam() {
   const w = getWibNow();
   const isPastGrace = (w.hour >= 1) || (w.hour === 0 && w.minute >= 5);
-  if (!isPastGrace) return; // belum lewat 00:05 WIB → jangan ganti dulu
+  if (!isPastGrace) return;
 
   const today = getTodayWibString();
   const inputVal = document.getElementById('tglTransaksi').value.trim();
 
-  // Hanya auto-ganti jika kotak tanggal masih berisi tanggal auto sebelumnya
-  // (kalau user sudah ubah manual / backdate, jangan diganggu)
   if (lastAutoDate && inputVal === lastAutoDate && today !== lastAutoDate) {
     document.getElementById('tglTransaksi').value = today;
     lastAutoDate = today;
   }
 }
 
-/* ============ THEME ============ */
 function toggleTheme() {
   document.body.classList.toggle('dark-mode');
   const isDark = document.body.classList.contains('dark-mode');
@@ -339,8 +330,6 @@ function hitungKembalian() {
 
 async function simpanPemasukan() {
   if (keranjang.length === 0) { alert('Keranjang masih kosong'); return; }
-
-  // ⬇️ Cek dulu: kalau sudah lewat 00:05 WIB dan user belum ubah tanggal manual, ganti ke hari baru
   refreshTanggalJikaLewatTengahMalam();
 
   const btn = document.getElementById('btnSimpanMasuk');
@@ -384,7 +373,6 @@ async function simpanPemasukan() {
 }
 
 async function simpanPengeluaran() {
-  // ⬇️ Cek sama seperti pemasukan
   refreshTanggalJikaLewatTengahMalam();
 
   const btn = document.getElementById('btnSimpanKeluar');
