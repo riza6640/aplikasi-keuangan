@@ -5,6 +5,7 @@ const WIB_OFFSET = 7 * 60 * 60 * 1000;
 
 let showAllTransaksi = false;
 let keranjang = []; 
+let lastAutoDate = null; // tanggal terakhir yang di-set otomatis oleh aplikasi
 
 /* ============ HELPER WIB ============ */
 function getWibNow() {
@@ -22,23 +23,51 @@ function getWibNow() {
 
 function getTodayWibString() {
   const w = getWibNow();
-  const m = String(w.month + 1).padStart(2, '0');
   const d = String(w.day).padStart(2, '0');
-  return `${w.year}-${m}-${d}`;
+  const m = String(w.month + 1).padStart(2, '0');
+  return `${d}/${m}/${w.year}`;
+}
+
+/* Auto-format dd/mm/yyyy saat mengetik */
+function maskTanggalInput(el) {
+  let v = el.value.replace(/\D/g, '');
+  if (v.length >= 2) v = v.slice(0, 2) + '/' + v.slice(2);
+  if (v.length >= 5) v = v.slice(0, 5) + '/' + v.slice(5);
+  el.value = v.slice(0, 10);
+}
+
+/* Parse dd/mm/yyyy → {d, m, y} */
+function parseTanggalInputWib(str) {
+  if (!str) return null;
+  const parts = str.split('/');
+  if (parts.length !== 3) return null;
+  const d = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10);
+  const y = parseInt(parts[2], 10);
+  if (!d || !m || !y) return null;
+  if (d < 1 || d > 31 || m < 1 || m > 12 || y < 2000 || y > 2100) return null;
+  return { d, m, y };
 }
 
 function getTanggalLengkapWib() {
-  const tanggalInput = document.getElementById('tglTransaksi').value;
+  const tanggalInput = document.getElementById('tglTransaksi').value.trim();
   const w = getWibNow();
+  let y, m, d;
   if (!tanggalInput) {
-    const utcMs = Date.UTC(w.year, w.month, w.day, w.hour, w.minute, w.second) - WIB_OFFSET;
-    return new Date(utcMs).toISOString();
+    y = w.year; m = w.month + 1; d = w.day;
+  } else {
+    const parsed = parseTanggalInputWib(tanggalInput);
+    if (!parsed) {
+      alert('Format tanggal salah. Gunakan dd/mm/yyyy, contoh: 16/12/2026');
+      return null;
+    }
+    y = parsed.y; m = parsed.m; d = parsed.d;
   }
-  const [y, m, d] = tanggalInput.split('-').map(Number);
   const utcMs = Date.UTC(y, m - 1, d, w.hour, w.minute, w.second) - WIB_OFFSET;
   return new Date(utcMs).toISOString();
 }
 
+/* Format untuk tampilan riwayat: "Senin, 16 Desember 2026, 19.45" */
 function formatTanggalWib(str) {
   if (!str) return '';
   const parts = String(str).split(' ');
@@ -54,6 +83,25 @@ function formatTanggalWib(str) {
   return `${hari}, ${tgl}, ${jam}`;
 }
 
+/* ================================================================
+   AUTO-GANTI TANGGAL SAAT SIMPAN (hanya jika lewat jam 00:05 WIB)
+   ================================================================ */
+function refreshTanggalJikaLewatTengahMalam() {
+  const w = getWibNow();
+  const isPastGrace = (w.hour >= 1) || (w.hour === 0 && w.minute >= 5);
+  if (!isPastGrace) return; // belum lewat 00:05 WIB → jangan ganti dulu
+
+  const today = getTodayWibString();
+  const inputVal = document.getElementById('tglTransaksi').value.trim();
+
+  // Hanya auto-ganti jika kotak tanggal masih berisi tanggal auto sebelumnya
+  // (kalau user sudah ubah manual / backdate, jangan diganggu)
+  if (lastAutoDate && inputVal === lastAutoDate && today !== lastAutoDate) {
+    document.getElementById('tglTransaksi').value = today;
+    lastAutoDate = today;
+  }
+}
+
 /* ============ THEME ============ */
 function toggleTheme() {
   document.body.classList.toggle('dark-mode');
@@ -67,7 +115,9 @@ if (localStorage.getItem('warung_theme') === 'dark') {
 }
 
 window.onload = function() {
-  document.getElementById('tglTransaksi').value = getTodayWibString();
+  const todayStr = getTodayWibString();
+  document.getElementById('tglTransaksi').value = todayStr;
+  lastAutoDate = todayStr;
   inisialisasiDropdownRekap();
   if (sessionStorage.getItem('warung_logged_in') === 'true') {
     tampilkanAplikasi();
@@ -157,13 +207,11 @@ async function muatMenu() {
   renderMenu();
 }
 
-/* ============ RENDER MENU (PENCARIAN SEMUA KATEGORI) ============ */
 function renderMenu() {
   const keyword = (document.getElementById('cariMenu')?.value || '').toLowerCase().trim();
   let listForDropdown;
 
   if (keyword) {
-    // Saat ada kata kunci: cari di KEDUA kategori
     const minumanMatch = menu.minuman
       .filter(m => m.nama.toLowerCase().includes(keyword))
       .map(m => ({ ...m, _jenis: 'minuman' }));
@@ -172,7 +220,6 @@ function renderMenu() {
       .map(m => ({ ...m, _jenis: 'jajanan' }));
     listForDropdown = [...minumanMatch, ...jajananMatch];
   } else {
-    // Saat tidak ada kata kunci: ikuti tab aktif
     listForDropdown = tabAktif === 'minuman' ? menu.minuman : menu.jajanan;
   }
 
@@ -217,7 +264,6 @@ function hitungTotal() {
   document.getElementById('totalPreview').textContent = rupiah((m ? m.harga : 0) * qty);
 }
 
-/* ============ PENTING: Cari menu di KEDUA kategori ============ */
 function menuSaatIni() {
   const nama = document.getElementById('menuPilih').value;
   if (!nama) return null;
@@ -293,10 +339,17 @@ function hitungKembalian() {
 
 async function simpanPemasukan() {
   if (keranjang.length === 0) { alert('Keranjang masih kosong'); return; }
+
+  // ⬇️ Cek dulu: kalau sudah lewat 00:05 WIB dan user belum ubah tanggal manual, ganti ke hari baru
+  refreshTanggalJikaLewatTengahMalam();
+
   const btn = document.getElementById('btnSimpanMasuk');
   const status = document.getElementById('status');
   const totalBayar = keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
   const dibayar = parseInt(document.getElementById('uangDibayar').value) || 0;
+
+  const tanggalISO = getTanggalLengkapWib();
+  if (!tanggalISO) return;
   
   if (dibayar > 0 && dibayar < totalBayar) {
     if (!confirm('Uang yang dibayar kurang dari total belanja. Lanjutkan simpan?')) return;
@@ -309,7 +362,6 @@ async function simpanPemasukan() {
     detailPesanan += ` (Bayar: ${dibayar}, Kembali: ${kembalian})`;
   }
 
-  const tanggalISO = getTanggalLengkapWib();
   const payload = { jenis: 'masuk', keterangan: 'Jual: ' + detailPesanan, nominal: totalBayar, tanggal: tanggalISO };
 
   btn.disabled = true; btn.textContent = 'Menyimpan…'; status.textContent = '';
@@ -319,7 +371,9 @@ async function simpanPemasukan() {
   if (res.success) {
     keranjang = [];
     renderKeranjang();
-    document.getElementById('tglTransaksi').value = getTodayWibString();
+    const todayStr = getTodayWibString();
+    document.getElementById('tglTransaksi').value = todayStr;
+    lastAutoDate = todayStr;
     status.textContent = `✅ Tersimpan: Jual: ${detailPesanan}`; 
     status.className = 'status ok'; 
     muatData();
@@ -330,14 +384,19 @@ async function simpanPemasukan() {
 }
 
 async function simpanPengeluaran() {
+  // ⬇️ Cek sama seperti pemasukan
+  refreshTanggalJikaLewatTengahMalam();
+
   const btn = document.getElementById('btnSimpanKeluar');
   const status = document.getElementById('status');
   const ket = document.getElementById('ketKeluar').value.trim();
   const nominal = parseInt(document.getElementById('nominalKeluar').value);
   if (!ket) { status.textContent = 'Keterangan wajib diisi'; status.className = 'status err'; return; }
   if (!nominal || nominal <= 0) { status.textContent = 'Nominal harus > 0'; status.className = 'status err'; return; }
-  
+
   const tanggalISO = getTanggalLengkapWib();
+  if (!tanggalISO) return;
+  
   const payload = { jenis: 'keluar', keterangan: ket, nominal: nominal, tanggal: tanggalISO };
   btn.disabled = true; btn.textContent = 'Menyimpan…'; status.textContent = '';
   
@@ -347,7 +406,9 @@ async function simpanPengeluaran() {
   if (res.success) {
     document.getElementById('ketKeluar').value = ''; 
     document.getElementById('nominalKeluar').value = '';
-    document.getElementById('tglTransaksi').value = getTodayWibString();
+    const todayStr = getTodayWibString();
+    document.getElementById('tglTransaksi').value = todayStr;
+    lastAutoDate = todayStr;
     status.textContent = '✅ Pengeluaran tersimpan: ' + rupiah(nominal); status.className = 'status ok'; muatData();
   } else { status.textContent = '❌ ' + res.error; status.className = 'status err'; }
 }
@@ -462,5 +523,3 @@ async function bukaSheet() {
   const res = await callAPI('getSheetUrl');
   if (res.url) window.open(res.url, '_blank'); 
 }
-
-setInterval(() => { if (sessionStorage.getItem('warung_logged_in') === 'true') muatData(); }, 30000);
