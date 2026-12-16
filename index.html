@@ -178,7 +178,11 @@
     </div>
 
     <label>Tanggal Transaksi (WIB)</label>
-    <input type="text" id="tglTransaksi" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" oninput="maskTanggalInput(this)" style="margin-bottom: 12px;">
+    <div class="input-row" style="margin-bottom: 12px; position: relative;">
+      <input type="text" id="tglTransaksi" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" oninput="maskTanggalInput(this)" style="flex: 1;">
+      <button type="button" class="btn-plus" onclick="bukaKalender()" title="Pilih dari kalender">📅</button>
+      <input type="date" id="hiddenDatePicker" onchange="handleKalenderPilih(this.value)" style="position: absolute; right: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none;" tabindex="-1" aria-hidden="true">
+    </div>
 
     <div id="panelPemasukan">
       <label>Pilih Menu</label>
