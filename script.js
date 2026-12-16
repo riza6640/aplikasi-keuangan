@@ -157,15 +157,36 @@ async function muatMenu() {
   renderMenu();
 }
 
+/* ============ RENDER MENU (PENCARIAN SEMUA KATEGORI) ============ */
 function renderMenu() {
   const keyword = (document.getElementById('cariMenu')?.value || '').toLowerCase().trim();
-  const fullList = tabAktif === 'minuman' ? menu.minuman : menu.jajanan;
-  const filteredList = fullList.filter(m => m.nama.toLowerCase().includes(keyword));
+  let listForDropdown;
+
+  if (keyword) {
+    // Saat ada kata kunci: cari di KEDUA kategori
+    const minumanMatch = menu.minuman
+      .filter(m => m.nama.toLowerCase().includes(keyword))
+      .map(m => ({ ...m, _jenis: 'minuman' }));
+    const jajananMatch = menu.jajanan
+      .filter(m => m.nama.toLowerCase().includes(keyword))
+      .map(m => ({ ...m, _jenis: 'jajanan' }));
+    listForDropdown = [...minumanMatch, ...jajananMatch];
+  } else {
+    // Saat tidak ada kata kunci: ikuti tab aktif
+    listForDropdown = tabAktif === 'minuman' ? menu.minuman : menu.jajanan;
+  }
+
   const sel = document.getElementById('menuPilih');
-  if (filteredList.length === 0) {
+  if (listForDropdown.length === 0) {
     sel.innerHTML = '<option value="">— Menu tidak ditemukan —</option>';
   } else {
-    sel.innerHTML = filteredList.map(m => `<option value="${escapeHtml(m.nama)}">${escapeHtml(m.nama)} — ${rupiah(m.harga)}</option>`).join('');
+    sel.innerHTML = listForDropdown.map(m => {
+      const badge = keyword ? (m._jenis === 'minuman' ? '🥤 Minuman' : '🍢 Jajanan') : '';
+      const label = keyword
+        ? `${escapeHtml(m.nama)} [${badge}] — ${rupiah(m.harga)}`
+        : `${escapeHtml(m.nama)} — ${rupiah(m.harga)}`;
+      return `<option value="${escapeHtml(m.nama)}">${label}</option>`;
+    }).join('');
   }
   hitungTotal();
   document.getElementById('listMinuman').innerHTML = menu.minuman.length === 0 ? '<div class="empty">Belum ada menu</div>' : menu.minuman.map(m => menuItemHtml('minuman', m)).join('');
@@ -196,9 +217,11 @@ function hitungTotal() {
   document.getElementById('totalPreview').textContent = rupiah((m ? m.harga : 0) * qty);
 }
 
+/* ============ PENTING: Cari menu di KEDUA kategori ============ */
 function menuSaatIni() {
   const nama = document.getElementById('menuPilih').value;
-  return (tabAktif === 'minuman' ? menu.minuman : menu.jajanan).find(m => m.nama === nama);
+  if (!nama) return null;
+  return menu.minuman.find(m => m.nama === nama) || menu.jajanan.find(m => m.nama === nama);
 }
 
 function tambahKeKeranjang() {
