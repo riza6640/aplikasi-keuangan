@@ -178,7 +178,7 @@
     </div>
 
     <label>Tanggal Transaksi (WIB)</label>
-    <input type="date" id="tglTransaksi" style="margin-bottom: 12px;">
+    <input type="text" id="tglTransaksi" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" oninput="maskTanggalInput(this)" style="margin-bottom: 12px;">
 
     <div id="panelPemasukan">
       <label>Pilih Menu</label>
@@ -221,7 +221,6 @@
     <div class="status" id="status"></div>
   </div>
 
-  <!-- TOMBOL DAFTAR MENU (ATAS) & RIWAYAT (BAWAH) -->
   <div class="card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
     <button class="btn-kelola-menu" style="margin-top: 0; font-size: 13px; padding: 12px;" onclick="bukaModalDaftarMenu()">📋 Lihat & Kelola Daftar Menu</button>
     <button class="btn-kelola-menu" style="margin-top: 0; font-size: 13px; padding: 12px;" onclick="bukaModalRiwayat()">📜 Lihat Riwayat Transaksi</button>
@@ -231,7 +230,6 @@
     <button class="btn-logout" onclick="prosesLogout()">🚪 Keluar dari Aplikasi</button>
   </div>
 
-  <!-- MODAL TAMBAH MENU -->
   <div class="modal" id="modalMenu">
     <div class="modal-content">
       <h3>➕ Tambah Menu Baru</h3>
@@ -248,7 +246,6 @@
     </div>
   </div>
 
-  <!-- MODAL DAFTAR MENU -->
   <div class="modal" id="modalDaftarMenu">
     <div class="modal-content">
       <h3 style="margin-bottom: 10px;">📋 Daftar Menu</h3>
@@ -271,7 +268,6 @@
     </div>
   </div>
 
-  <!-- MODAL RIWAYAT TRANSAKSI -->
   <div class="modal" id="modalRiwayat">
     <div class="modal-content">
       <h3 style="margin-bottom: 10px;">📜 Riwayat Transaksi</h3>
