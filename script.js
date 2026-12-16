@@ -28,6 +28,7 @@ function getTodayWibString() {
   return `${d}/${m}/${w.year}`;
 }
 
+/* Auto-format dd/mm/yyyy saat mengetik */
 function maskTanggalInput(el) {
   let v = el.value.replace(/\D/g, '');
   if (v.length >= 2) v = v.slice(0, 2) + '/' + v.slice(2);
@@ -35,6 +36,7 @@ function maskTanggalInput(el) {
   el.value = v.slice(0, 10);
 }
 
+/* Parse dd/mm/yyyy → {d, m, y} */
 function parseTanggalInputWib(str) {
   if (!str) return null;
   const parts = str.split('/');
@@ -45,6 +47,38 @@ function parseTanggalInputWib(str) {
   if (!d || !m || !y) return null;
   if (d < 1 || d > 31 || m < 1 || m > 12 || y < 2000 || y > 2100) return null;
   return { d, m, y };
+}
+
+/* ============ KALENDER PICKER ============ */
+function bukaKalender() {
+  const hidden = document.getElementById('hiddenDatePicker');
+  const txt = document.getElementById('tglTransaksi').value.trim();
+  const parsed = parseTanggalInputWib(txt);
+  if (parsed) {
+    hidden.value = `${String(parsed.y).padStart(4,'0')}-${String(parsed.m).padStart(2,'0')}-${String(parsed.d).padStart(2,'0')}`;
+  } else {
+    const w = getWibNow();
+    hidden.value = `${w.year}-${String(w.month + 1).padStart(2,'0')}-${String(w.day).padStart(2,'0')}`;
+  }
+
+  if (typeof hidden.showPicker === 'function') {
+    try {
+      hidden.showPicker();
+    } catch (e) {
+      hidden.click();
+    }
+  } else {
+    hidden.click();
+  }
+}
+
+function handleKalenderPilih(val) {
+  if (!val) return;
+  const parts = val.split('-');
+  if (parts.length !== 3) return;
+  const [y, m, d] = parts;
+  document.getElementById('tglTransaksi').value = `${d}/${m}/${y}`;
+  lastAutoDate = null; // tandai user memilih manual
 }
 
 function getTanggalLengkapWib() {
@@ -94,6 +128,7 @@ function refreshTanggalJikaLewatTengahMalam() {
   }
 }
 
+/* ============ THEME ============ */
 function toggleTheme() {
   document.body.classList.toggle('dark-mode');
   const isDark = document.body.classList.contains('dark-mode');
