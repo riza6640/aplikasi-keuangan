@@ -157,9 +157,9 @@
   <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center;">
       <h3 style="font-size:14px;">📅 Rekap Bulanan</h3>
-      <button id="btnToggleRekap" onclick="toggleRekap()" style="width:auto; padding:6px 12px; font-size:12px; border-radius:20px; background:var(--primary-light); color:var(--primary); border:1px solid var(--primary); cursor:pointer; font-weight:600;">Sembunyikan</button>
+      <button id="btnToggleRekap" onclick="toggleRekap()" style="width:auto; padding:6px 12px; font-size:12px; border-radius:20px; background:var(--primary-light); color:var(--primary); border:1px solid var(--primary); cursor:pointer; font-weight:600;">Tampilkan</button>
     </div>
-    <div id="rekapBody" style="margin-top: 10px;">
+    <div id="rekapBody" style="margin-top: 10px; display: none;">
       <div class="rekap-select">
         <select id="rekapBulan" onchange="muatData()"></select>
         <select id="rekapTahun" onchange="muatData()"></select>
