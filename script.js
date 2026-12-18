@@ -7,6 +7,7 @@ let showAllTransaksi = false;
 let keranjang = []; 
 let lastAutoDate = null;
 
+/* ============ HELPER WIB ============ */
 function getWibNow() {
   const now = new Date();
   const wib = new Date(now.getTime() + WIB_OFFSET);
@@ -39,10 +40,11 @@ function parseTanggalInputWib(str) {
   return { d, m, y };
 }
 
+/* ============ KALENDER PICKER ============ */
 function cobaShowPicker(e) {
   const el = e.target;
   if (typeof el.showPicker === 'function') {
-    try { el.showPicker(); } catch (err) {}
+    try { el.showPicker(); } catch (err) { /* biarkan default */ }
   }
 }
 
@@ -92,22 +94,27 @@ function refreshTanggalJikaLewatTengahMalam() {
   const w = getWibNow();
   const isPastGrace = (w.hour >= 1) || (w.hour === 0 && w.minute >= 5);
   if (!isPastGrace) return;
+
   const today = getTodayWibString();
   const inputVal = document.getElementById('tglTransaksi').value.trim();
+
   if (lastAutoDate && inputVal === lastAutoDate && today !== lastAutoDate) {
     document.getElementById('tglTransaksi').value = today;
     lastAutoDate = today;
   }
 }
 
+/* ============ TOGGLE REKAP BULANAN ============ */
 function toggleRekap() {
   const body = document.getElementById('rekapBody');
   const btn = document.getElementById('btnToggleRekap');
   const hidden = body.style.display === 'none';
   body.style.display = hidden ? 'block' : 'none';
   btn.textContent = hidden ? 'Sembunyikan' : 'Tampilkan';
+  localStorage.setItem('rekap_visible', hidden ? '1' : '0');
 }
 
+/* ============ THEME ============ */
 function toggleTheme() {
   document.body.classList.toggle('dark-mode');
   const isDark = document.body.classList.contains('dark-mode');
@@ -125,8 +132,10 @@ window.onload = function() {
   lastAutoDate = todayStr;
   inisialisasiDropdownRekap();
 
-  document.getElementById('rekapBody').style.display = 'none';
-  document.getElementById('btnToggleRekap').textContent = 'Tampilkan';
+  if (localStorage.getItem('rekap_visible') === '0') {
+    document.getElementById('rekapBody').style.display = 'none';
+    document.getElementById('btnToggleRekap').textContent = 'Tampilkan';
+  }
 
   if (sessionStorage.getItem('warung_logged_in') === 'true') {
     tampilkanAplikasi();
@@ -140,7 +149,7 @@ function inisialisasiDropdownRekap() {
   const selTahun = document.getElementById('rekapTahun');
   const w = getWibNow();
   selBulan.innerHTML = NAMA_BULAN.map((b, i) => `<option value="${i}">${b}</option>`).join('');
-  selBulan.value = w.month;
+  selBulan.value = w.month; 
   let thnHtml = '';
   for (let i = w.year - 2; i <= w.year + 1; i++) thnHtml += `<option value="${i}">${i}</option>`;
   selTahun.innerHTML = thnHtml;
