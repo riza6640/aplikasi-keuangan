@@ -30,6 +30,17 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function formatTimestampWib(raw) {
+  const str = String(raw || '').trim();
+  const match = str.match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2}(?::\d{2})?)(?:\s*WIB)?$/i);
+  if (!match) return str;
+
+  const [, tahun, bulan, hari, jam] = match;
+  const idxBulan = Number(bulan) - 1;
+  const namaBulan = NAMA_BULAN[idxBulan] || bulan;
+  return `${jam}, ${Number(hari)} ${namaBulan} ${tahun} WIB`;
+}
+
 function getWibNow() {
   const now = new Date();
   const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
@@ -337,18 +348,13 @@ async function simpanPemasukan() {
   btn.disabled = true;
   setStatus('Menyimpan pemasukan...');
 
-  const tanggalIso = document.getElementById('hiddenDatePicker').value || getTodayIsoDateWib();
-  const nowWib = getWibNow();
-  const isoTimestamp = `${tanggalIso}T${String(nowWib.getUTCHours()).padStart(2, '0')}:${String(nowWib.getUTCMinutes()).padStart(2, '0')}:${String(nowWib.getUTCSeconds()).padStart(2, '0')}+07:00`;
-
   try {
     for (const item of keranjang) {
       await callAPI('addTransaction', {
         payload: {
           jenis: 'masuk',
           keterangan: `${item.nama} (${item.qty}x)`,
-          nominal: item.harga * item.qty,
-          tanggal: isoTimestamp
+          nominal: item.harga * item.qty
         }
       });
     }
@@ -377,17 +383,12 @@ async function simpanPengeluaran() {
   btn.disabled = true;
   setStatus('Menyimpan pengeluaran...');
 
-  const tanggalIso = document.getElementById('hiddenDatePicker').value || getTodayIsoDateWib();
-  const nowWib = getWibNow();
-  const isoTimestamp = `${tanggalIso}T${String(nowWib.getUTCHours()).padStart(2, '0')}:${String(nowWib.getUTCMinutes()).padStart(2, '0')}:${String(nowWib.getUTCSeconds()).padStart(2, '0')}+07:00`;
-
   try {
     await callAPI('addTransaction', {
       payload: {
         jenis: 'keluar',
         keterangan: ket,
-        nominal,
-        tanggal: isoTimestamp
+        nominal
       }
     });
     document.getElementById('ketKeluar').value = '';
@@ -460,7 +461,7 @@ function renderRiwayat() {
     <div class="item">
       <div class="info">
         <div class="ket">${escapeHtml(t.keterangan)}</div>
-        <div class="meta">${escapeHtml(t.timestamp)}</div>
+        <div class="meta">${escapeHtml(formatTimestampWib(t.timestamp))}</div>
       </div>
       <div class="action-right">
         <span class="nominal ${t.jenis === 'masuk' ? 'masuk' : 'keluar'}">${t.jenis === 'masuk' ? '+' : '-'}${rupiah(t.nominal)}</span>
