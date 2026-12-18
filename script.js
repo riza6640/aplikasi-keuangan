@@ -1,4 +1,4 @@
-const API_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzQihhZz_ALQDT2mCm_0hTSp6dtcqZ1_jM_VzHKqsYFBI89PKr1U5FNjctEgMwyzx7U/exec';
 const PIN_RAHASIA = '1234';
 const CACHE_MENU_STORAGE_KEY = 'warung_teh_menu_cache_v1';
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
