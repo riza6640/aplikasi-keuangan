@@ -349,15 +349,20 @@ async function simpanPemasukan() {
   setStatus('Menyimpan pemasukan...');
 
   try {
-    for (const item of keranjang) {
-      await callAPI('addTransaction', {
-        payload: {
-          jenis: 'masuk',
-          keterangan: `${item.nama} (${item.qty}x)`,
-          nominal: item.harga * item.qty
-        }
-      });
-    }
+    const totalNominal = keranjang.reduce((sum, item) => sum + item.harga * item.qty, 0);
+    const ringkasan = keranjang.map(item => `${item.qty} ${item.nama}`).join(', ');
+    const keterangan = keranjang.length > 1
+      ? `Jual: ${ringkasan}`
+      : `${keranjang[0].nama} (${keranjang[0].qty}x)`;
+
+    await callAPI('addTransaction', {
+      payload: {
+        jenis: 'masuk',
+        keterangan,
+        nominal: totalNominal
+      }
+    });
+
     keranjang = [];
     document.getElementById('uangDibayar').value = '';
     renderKeranjang();
