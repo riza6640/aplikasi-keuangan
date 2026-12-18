@@ -104,14 +104,13 @@ function refreshTanggalJikaLewatTengahMalam() {
   }
 }
 
-/* ============ TOGGLE REKAP BULANAN ============ */
+/* ============ TOGGLE REKAP BULANAN (default: tersembunyi) ============ */
 function toggleRekap() {
   const body = document.getElementById('rekapBody');
   const btn = document.getElementById('btnToggleRekap');
   const hidden = body.style.display === 'none';
   body.style.display = hidden ? 'block' : 'none';
   btn.textContent = hidden ? 'Sembunyikan' : 'Tampilkan';
-  localStorage.setItem('rekap_visible', hidden ? '1' : '0');
 }
 
 /* ============ THEME ============ */
@@ -132,10 +131,9 @@ window.onload = function() {
   lastAutoDate = todayStr;
   inisialisasiDropdownRekap();
 
-  if (localStorage.getItem('rekap_visible') === '0') {
-    document.getElementById('rekapBody').style.display = 'none';
-    document.getElementById('btnToggleRekap').textContent = 'Tampilkan';
-  }
+  // Rekap Bulanan SELALU tersembunyi saat aplikasi dibuka
+  document.getElementById('rekapBody').style.display = 'none';
+  document.getElementById('btnToggleRekap').textContent = 'Tampilkan';
 
   if (sessionStorage.getItem('warung_logged_in') === 'true') {
     tampilkanAplikasi();
