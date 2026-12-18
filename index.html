@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -46,14 +46,17 @@
     .login-box input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 18px; text-align: center; letter-spacing: 4px; margin-bottom: 15px; background: var(--input-bg); color: var(--text-color); }
     .login-box button { width: 100%; padding: 12px; border-radius: 8px; border: none; background: var(--primary); color: #fff; font-weight: bold; font-size: 15px; cursor: pointer; }
     .error-msg { color: var(--danger); font-size: 12px; margin-top: 10px; min-height: 16px; }
-    header { text-align: center; margin-bottom: 20px; }
+    
+    header { text-align: center; margin-bottom: 20px; padding-top: 8px; }
     header h1 { font-size: 22px; color: var(--primary); margin-bottom: 4px; }
     header p { font-size: 13px; color: var(--text-muted); }
+    
     .card { background: var(--card-bg); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; transition: background 0.3s; }
     .saldo-label { font-size: 12px; color: var(--text-muted); }
     .saldo { font-size: 28px; font-weight: 700; margin: 4px 0 12px; }
     .saldo.plus { color: var(--primary); }
     .saldo.minus { color: var(--danger); }
+    
     .ringkasan { display: flex; gap: 10px; }
     .ringkasan .box { flex: 1; padding: 10px; border-radius: 10px; }
     .box.masuk { background: var(--primary-light); }
@@ -62,28 +65,35 @@
     .box .val { font-size: 15px; font-weight: 600; margin-top: 2px; }
     .box.masuk .val { color: var(--primary); }
     .box.keluar .val { color: var(--danger); }
+    
     .rekap-select { display: flex; gap: 8px; margin-bottom: 12px; }
     .rekap-select select { flex: 1; }
     .rekap-untung { background: var(--primary-light); padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
     .rekap-untung span { font-size: 13px; color: var(--text-muted); font-weight: 500; }
     .rekap-untung strong { font-size: 18px; color: var(--primary); }
+    
     .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
     .tabs button { flex: 1; padding: 8px 4px; font-size: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-color); cursor: pointer; }
     .tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    
     label { display: block; font-size: 12px; color: var(--text-muted); margin: 10px 0 4px; font-weight: 500; }
     input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 14px; background: var(--input-bg); color: var(--text-color); }
     .input-row { display: flex; gap: 6px; }
     .input-row select { flex: 1; }
     .input-row .btn-plus { width: auto; padding: 10px 14px; font-weight: 700; background: var(--primary-light); color: var(--primary); border: 1px solid var(--primary); cursor: pointer; }
+    
     .total-preview { margin-top: 12px; padding: 12px; background: var(--primary-light); border-radius: 8px; font-size: 13px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
     .total-preview strong { font-size: 18px; color: var(--primary); }
+    
     .btn-tambah { background: var(--primary); color: #fff; border: none; font-weight: 600; margin-top: 14px; cursor: pointer; }
-    .btn-tambah:disabled { opacity: 0.5; }
+    .btn-tambah:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-keranjang { background: var(--warning); color: #fff; border: none; font-weight: 600; margin-top: 8px; cursor: pointer; padding: 10px; border-radius: 8px; }
+    
     #keranjangArea { display: none; margin-top: 16px; border-top: 1px dashed var(--border-color); padding-top: 12px; }
     .keranjang-item { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--border-color); }
-    .keranjang-item .x { color: var(--danger); background: none; border: none; font-weight: bold; cursor: pointer; font-size: 14px; width: auto; padding: 0 8px;}
+    .keranjang-item .x { color: var(--danger); background: none; border: none; font-weight: bold; cursor: pointer; font-size: 14px; width: auto; padding: 0 8px; }
     .keranjang-total { display: flex; justify-content: space-between; font-weight: bold; font-size: 15px; margin-top: 12px; color: var(--primary); }
+    
     .box-pembayaran { margin-top: 15px; background: var(--warning-light); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); }
     .box-pembayaran label { color: var(--text-color); margin-top: 0; }
     .box-pembayaran input { font-size: 18px; font-weight: bold; border: 2px solid var(--warning); }
@@ -92,12 +102,15 @@
     #uangKembalian { color: var(--text-muted); }
     #uangKembalian.plus { color: var(--primary); }
     #uangKembalian.minus { color: var(--danger); }
+    
     .status { font-size: 12px; margin-top: 8px; min-height: 16px; }
     .status.ok { color: var(--primary); }
     .status.err { color: var(--danger); }
+    
     .filter { display: flex; gap: 6px; margin-bottom: 10px; }
     .filter button { flex: 1; padding: 6px; font-size: 12px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-color); cursor: pointer; }
     .filter button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    
     .list { overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
     .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-color); width: 100%; }
     .item .info { flex: 1; min-width: 0; padding-right: 10px; }
@@ -109,6 +122,7 @@
     .item .nominal.keluar { color: var(--danger); }
     .hapus { background: none; border: none; color: var(--danger); cursor: pointer; padding: 0; font-size: 16px; width: auto; }
     .empty { text-align: center; color: var(--text-muted); font-size: 13px; padding: 20px; }
+    
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
     .modal.show { display: flex; }
     .modal-content { background: var(--card-bg); border-radius: 14px; padding: 20px; width: 100%; max-width: 340px; display: flex; flex-direction: column; max-height: 90vh; }
@@ -117,28 +131,31 @@
     .modal-actions button { flex: 1; cursor: pointer; font-weight: 600; padding: 10px; border-radius: 8px; }
     .modal-actions .batal { background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-color); }
     .modal-actions .simpan { background: var(--primary); color: #fff; border: none; }
+    
     .menu-section { margin-top: 12px; }
     .menu-section h4 { font-size: 12px; color: var(--text-muted); margin: 10px 0 6px; text-transform: uppercase; }
-    .menu-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: var(--input-bg); border-radius: 6px; margin-bottom: 4px; font-size: 13px; }
+    .menu-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: var(--input-bg); border-radius: 6px; margin-bottom: 4px; font-size: 13px; border: 1px solid var(--border-color); }
     .menu-item .harga { color: var(--primary); font-weight: 600; }
     .menu-item .x { background: none; border: none; color: var(--danger); cursor: pointer; width: auto; padding: 0 4px; font-size: 14px; }
+    
     .btn-kelola-menu { background: transparent; border: 1px dashed var(--primary); color: var(--primary); font-size: 12px; padding: 10px; margin-top: 8px; border-radius: 8px; cursor: pointer; font-weight: 600; }
     .btn-kelola-menu:hover { background: var(--primary-light); }
-    .btn-lihat-menu { width: 100%; padding: 10px; border-radius: 8px; background: transparent; border: 1px dashed var(--primary); color: var(--primary); font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; margin-top: 10px;}
+    .btn-lihat-menu { width: 100%; padding: 10px; border-radius: 8px; background: transparent; border: 1px dashed var(--primary); color: var(--primary); font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; margin-top: 10px; }
+    
     .logout-container { margin-top: 24px; margin-bottom: 10px; text-align: center; }
     .btn-logout { width: 100%; padding: 14px; border-radius: 10px; background: var(--danger-light); color: var(--danger); border: 1px solid var(--danger); font-size: 14px; font-weight: bold; cursor: pointer; }
   </style>
 </head>
 <body>
 
-<button id="themeToggle" onclick="toggleTheme()">🌙</button>
+<button type="button" id="themeToggle" onclick="toggleTheme()" aria-label="Ganti tema gelap atau terang">🌙</button>
 
 <div id="loginScreen">
   <div class="login-box">
     <h1>🍵 Warung Teh</h1>
     <p>Masukkan PIN untuk membuka</p>
-    <input type="password" id="pinInput" placeholder="****" maxlength="6" onkeypress="handleEnter(event)">
-    <button onclick="prosesLogin()">Masuk</button>
+    <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" placeholder="****" maxlength="6" onkeypress="handleEnter(event)">
+    <button type="button" onclick="prosesLogin()">Masuk</button>
     <div class="error-msg" id="loginError"></div>
   </div>
 </div>
@@ -157,9 +174,9 @@
   <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center;">
       <h3 style="font-size:14px;">📅 Rekap Bulanan</h3>
-      <button id="btnToggleRekap" onclick="toggleRekap()" style="width:auto; padding:6px 12px; font-size:12px; border-radius:20px; background:var(--primary-light); color:var(--primary); border:1px solid var(--primary); cursor:pointer; font-weight:600;">Tampilkan</button>
+      <button type="button" id="btnToggleRekap" onclick="toggleRekap()" style="width:auto; padding:6px 12px; font-size:12px; border-radius:20px; background:var(--primary-light); color:var(--primary); border:1px solid var(--primary); cursor:pointer; font-weight:600;">Sembunyikan</button>
     </div>
-    <div id="rekapBody" style="margin-top: 10px; display: none;">
+    <div id="rekapBody" style="margin-top: 10px;">
       <div class="rekap-select">
         <select id="rekapBulan" onchange="muatData()"></select>
         <select id="rekapTahun" onchange="muatData()"></select>
@@ -177,12 +194,12 @@
 
   <div class="card">
     <div class="tabs">
-      <button class="tab active" data-tab="minuman" onclick="setTab('minuman', this)">🥤 Minuman</button>
-      <button class="tab" data-tab="jajanan" onclick="setTab('jajanan', this)">🍢 Jajanan</button>
-      <button class="tab" data-tab="keluar" onclick="setTab('keluar', this)">💸 Pengeluaran</button>
+      <button type="button" class="tab active" data-tab="minuman" onclick="setTab('minuman', this)">🥤 Minuman</button>
+      <button type="button" class="tab" data-tab="jajanan" onclick="setTab('jajanan', this)">🍢 Jajanan</button>
+      <button type="button" class="tab" data-tab="keluar" onclick="setTab('keluar', this)">💸 Pengeluaran</button>
     </div>
 
-    <label>Tanggal Transaksi (WIB)</label>
+    <label for="tglTransaksi">Tanggal Transaksi (WIB)</label>
     <div style="position: relative; margin-bottom: 12px;">
       <input type="text" id="tglTransaksi" placeholder="dd/mm/yyyy" readonly style="width: 100%; padding-right: 48px; cursor: default;">
       <span style="position: absolute; right: 0; top: 0; width: 48px; height: 100%; display: flex; align-items: center; justify-content: center; pointer-events: none; font-size: 18px;">📅</span>
@@ -190,16 +207,16 @@
     </div>
 
     <div id="panelPemasukan">
-      <label>Pilih Menu</label>
+      <label for="cariMenu">Pilih Menu</label>
       <input type="text" id="cariMenu" placeholder="🔍 Ketik nama menu untuk mencari..." oninput="renderMenu()" style="margin-bottom: 6px;">
       <div class="input-row">
         <select id="menuPilih" onchange="hitungTotal()"></select>
-        <button class="btn-plus" onclick="bukaModalMenu()">+</button>
+        <button type="button" class="btn-plus" onclick="bukaModalMenu()" aria-label="Tambah menu baru">+</button>
       </div>
-      <label>Jumlah</label>
-      <input type="number" id="qty" value="1" min="1" oninput="hitungTotal()">
+      <label for="qty">Jumlah</label>
+      <input type="number" id="qty" value="1" min="1" inputmode="numeric" oninput="hitungTotal()">
       <div class="total-preview"><span>Total Item Ini</span><strong id="totalPreview">Rp 0</strong></div>
-      <button class="btn-keranjang" onclick="tambahKeKeranjang()">🛒 Tambah ke Keranjang</button>
+      <button type="button" class="btn-keranjang" onclick="tambahKeKeranjang()">🛒 Tambah ke Keranjang</button>
       
       <div id="keranjangArea">
         <div style="font-size:13px; font-weight:bold; margin-bottom:8px;">Daftar Pesanan:</div>
@@ -209,48 +226,51 @@
           <span id="totalKeranjang">Rp 0</span>
         </div>
         <div class="box-pembayaran">
-          <label>Uang Dibayar (Rp)</label>
-          <input type="number" id="uangDibayar" oninput="hitungKembalian()" placeholder="Contoh: 50000" min="0">
+          <label for="uangDibayar">Uang Dibayar (Rp)</label>
+          <input type="number" id="uangDibayar" inputmode="numeric" oninput="hitungKembalian()" placeholder="Contoh: 50000" min="0">
           <div class="kembalian-row">
             <span>Kembalian:</span>
             <strong id="uangKembalian">Rp 0</strong>
           </div>
         </div>
-        <button class="btn-tambah" id="btnSimpanMasuk" onclick="simpanPemasukan()">+ Simpan Semua Pemasukan</button>
+        <button type="button" class="btn-tambah" id="btnSimpanMasuk" onclick="simpanPemasukan()">+ Simpan Semua Pemasukan</button>
       </div>
     </div>
 
     <div id="panelKeluar" style="display:none;">
-      <label>Keterangan</label>
+      <label for="ketKeluar">Keterangan</label>
       <input type="text" id="ketKeluar" placeholder="Contoh: Beli stok teh & gula">
-      <label>Nominal (Rp)</label>
-      <input type="number" id="nominalKeluar" placeholder="0" min="0">
-      <button class="btn-tambah" id="btnSimpanKeluar" onclick="simpanPengeluaran()">+ Simpan Pengeluaran</button>
+      <label for="nominalKeluar">Nominal (Rp)</label>
+      <input type="number" id="nominalKeluar" inputmode="numeric" placeholder="0" min="0">
+      <button type="button" class="btn-tambah" id="btnSimpanKeluar" onclick="simpanPengeluaran()">+ Simpan Pengeluaran</button>
     </div>
     <div class="status" id="status"></div>
   </div>
 
   <div class="card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
-    <button class="btn-kelola-menu" style="margin-top: 0; font-size: 13px; padding: 12px;" onclick="bukaModalDaftarMenu()">📋 Lihat & Kelola Daftar Menu</button>
-    <button class="btn-kelola-menu" style="margin-top: 0; font-size: 13px; padding: 12px;" onclick="bukaModalRiwayat()">📜 Lihat Riwayat Transaksi</button>
+    <button type="button" class="btn-kelola-menu" style="margin-top: 0; font-size: 13px; padding: 12px;" onclick="bukaModalDaftarMenu()">📋 Lihat &amp; Kelola Daftar Menu</button>
+    <button type="button" class="btn-kelola-menu" style="margin-top: 0; font-size: 13px; padding: 12px;" onclick="bukaModalRiwayat()">📜 Lihat Riwayat Transaksi</button>
   </div>
 
   <div class="logout-container">
-    <button class="btn-logout" onclick="prosesLogout()">🚪 Keluar dari Aplikasi</button>
+    <button type="button" class="btn-logout" onclick="prosesLogout()">🚪 Keluar dari Aplikasi</button>
   </div>
 
   <div class="modal" id="modalMenu">
     <div class="modal-content">
       <h3>➕ Tambah Menu Baru</h3>
-      <label>Jenis</label>
-      <select id="newJenis"><option value="minuman">Minuman</option><option value="jajanan">Jajanan</option></select>
-      <label>Nama Menu</label>
+      <label for="newJenis">Jenis</label>
+      <select id="newJenis">
+        <option value="minuman">Minuman</option>
+        <option value="jajanan">Jajanan</option>
+      </select>
+      <label for="newNama">Nama Menu</label>
       <input type="text" id="newNama" placeholder="Contoh: Es Teh">
-      <label>Harga (Rp)</label>
-      <input type="number" id="newHarga" placeholder="3000" min="0">
+      <label for="newHarga">Harga (Rp)</label>
+      <input type="number" id="newHarga" inputmode="numeric" placeholder="3000" min="0">
       <div class="modal-actions">
-        <button class="batal" onclick="tutupModalMenu()">Batal</button>
-        <button class="simpan" onclick="simpanMenuBaru()">Simpan</button>
+        <button type="button" class="batal" onclick="tutupModalMenu()">Batal</button>
+        <button type="button" class="simpan" onclick="simpanMenuBaru()">Simpan</button>
       </div>
     </div>
   </div>
@@ -259,8 +279,8 @@
     <div class="modal-content">
       <h3 style="margin-bottom: 10px;">📋 Daftar Menu</h3>
       <div class="tabs" style="margin-bottom: 10px;">
-        <button id="tabMenuMinuman" class="active" onclick="setMenuTab('minuman')">🥤 Minuman</button>
-        <button id="tabMenuJajanan" onclick="setMenuTab('jajanan')">🍢 Jajanan</button>
+        <button type="button" id="tabMenuMinuman" class="active" onclick="setMenuTab('minuman')">🥤 Minuman</button>
+        <button type="button" id="tabMenuJajanan" onclick="setMenuTab('jajanan')">🍢 Jajanan</button>
       </div>
       <div style="overflow-y: auto; max-height: 45vh; padding-right: 5px;">
         <div id="sectionMinuman">
@@ -271,8 +291,8 @@
         </div>
       </div>
       <div class="modal-actions" style="margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--border-color);">
-        <button class="batal" onclick="tutupModalDaftarMenu()">Tutup</button>
-        <button class="simpan" onclick="tutupModalDaftarMenu(); bukaModalMenu();">+ Tambah Menu</button>
+        <button type="button" class="batal" onclick="tutupModalDaftarMenu()">Tutup</button>
+        <button type="button" class="simpan" onclick="tutupModalDaftarMenu(); bukaModalMenu();">+ Tambah Menu</button>
       </div>
     </div>
   </div>
@@ -281,18 +301,18 @@
     <div class="modal-content">
       <h3 style="margin-bottom: 10px;">📜 Riwayat Transaksi</h3>
       <div class="filter">
-        <button class="active" data-filter="semua" onclick="setFilter('semua', this)">Semua</button>
-        <button data-filter="masuk" onclick="setFilter('masuk', this)">Masuk</button>
-        <button data-filter="keluar" onclick="setFilter('keluar', this)">Keluar</button>
+        <button type="button" class="active" data-filter="semua" onclick="setFilter('semua', this)">Semua</button>
+        <button type="button" data-filter="masuk" onclick="setFilter('masuk', this)">Masuk</button>
+        <button type="button" data-filter="keluar" onclick="setFilter('keluar', this)">Keluar</button>
       </div>
       <div class="list" id="list" style="overflow-y: auto; max-height: 45vh;"></div>
-      <button id="btnLihatTransaksi" class="btn-lihat-menu" onclick="toggleLihatTransaksi()" style="display: none; margin-bottom: 10px;">Tampilkan transaksi lainnya...</button>
+      <button type="button" id="btnLihatTransaksi" class="btn-lihat-menu" onclick="toggleLihatTransaksi()" style="display: none; margin-bottom: 10px;">Tampilkan transaksi lainnya...</button>
       <div style="display:flex; gap:8px; margin-bottom: 10px;">
-        <button onclick="muatData()" style="font-size:12px; padding:8px; cursor:pointer; background:var(--input-bg); border:1px solid var(--border-color); color:var(--text-color);">🔄 Muat Ulang</button>
-        <button onclick="bukaSheet()" style="font-size:12px; padding:8px; cursor:pointer; background:var(--input-bg); border:1px solid var(--border-color); color:var(--text-color);">📄 Buka Sheet</button>
+        <button type="button" onclick="muatData()" style="font-size:12px; padding:8px; cursor:pointer; background:var(--input-bg); border:1px solid var(--border-color); color:var(--text-color);">🔄 Muat Ulang</button>
+        <button type="button" onclick="bukaSheet()" style="font-size:12px; padding:8px; cursor:pointer; background:var(--input-bg); border:1px solid var(--border-color); color:var(--text-color);">📄 Buka Sheet</button>
       </div>
       <div class="modal-actions">
-        <button class="batal" onclick="tutupModalRiwayat()">Tutup Riwayat</button>
+        <button type="button" class="batal" onclick="tutupModalRiwayat()">Tutup Riwayat</button>
       </div>
     </div>
   </div>
