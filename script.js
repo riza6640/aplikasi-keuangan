@@ -7,7 +7,6 @@ let showAllTransaksi = false;
 let keranjang = []; 
 let lastAutoDate = null;
 
-/* ============ HELPER WIB ============ */
 function getWibNow() {
   const now = new Date();
   const wib = new Date(now.getTime() + WIB_OFFSET);
@@ -40,11 +39,10 @@ function parseTanggalInputWib(str) {
   return { d, m, y };
 }
 
-/* ============ KALENDER PICKER ============ */
 function cobaShowPicker(e) {
   const el = e.target;
   if (typeof el.showPicker === 'function') {
-    try { el.showPicker(); } catch (err) { /* biarkan default */ }
+    try { el.showPicker(); } catch (err) {}
   }
 }
 
@@ -94,17 +92,14 @@ function refreshTanggalJikaLewatTengahMalam() {
   const w = getWibNow();
   const isPastGrace = (w.hour >= 1) || (w.hour === 0 && w.minute >= 5);
   if (!isPastGrace) return;
-
   const today = getTodayWibString();
   const inputVal = document.getElementById('tglTransaksi').value.trim();
-
   if (lastAutoDate && inputVal === lastAutoDate && today !== lastAutoDate) {
     document.getElementById('tglTransaksi').value = today;
     lastAutoDate = today;
   }
 }
 
-/* ============ TOGGLE REKAP BULANAN (default: tersembunyi) ============ */
 function toggleRekap() {
   const body = document.getElementById('rekapBody');
   const btn = document.getElementById('btnToggleRekap');
@@ -113,7 +108,6 @@ function toggleRekap() {
   btn.textContent = hidden ? 'Sembunyikan' : 'Tampilkan';
 }
 
-/* ============ THEME ============ */
 function toggleTheme() {
   document.body.classList.toggle('dark-mode');
   const isDark = document.body.classList.contains('dark-mode');
@@ -131,7 +125,6 @@ window.onload = function() {
   lastAutoDate = todayStr;
   inisialisasiDropdownRekap();
 
-  // Rekap Bulanan SELALU tersembunyi saat aplikasi dibuka
   document.getElementById('rekapBody').style.display = 'none';
   document.getElementById('btnToggleRekap').textContent = 'Tampilkan';
 
@@ -147,7 +140,7 @@ function inisialisasiDropdownRekap() {
   const selTahun = document.getElementById('rekapTahun');
   const w = getWibNow();
   selBulan.innerHTML = NAMA_BULAN.map((b, i) => `<option value="${i}">${b}</option>`).join('');
-  selBulan.value = w.month; 
+  selBulan.value = w.month;
   let thnHtml = '';
   for (let i = w.year - 2; i <= w.year + 1; i++) thnHtml += `<option value="${i}">${i}</option>`;
   selTahun.innerHTML = thnHtml;
