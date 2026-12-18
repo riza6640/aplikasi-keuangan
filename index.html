@@ -155,6 +155,27 @@
   </div>
 
   <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h3 style="font-size:14px;">📅 Rekap Bulanan</h3>
+      <button id="btnToggleRekap" onclick="toggleRekap()" style="width:auto; padding:6px 12px; font-size:12px; border-radius:20px; background:var(--primary-light); color:var(--primary); border:1px solid var(--primary); cursor:pointer; font-weight:600;">Sembunyikan</button>
+    </div>
+    <div id="rekapBody" style="margin-top: 10px;">
+      <div class="rekap-select">
+        <select id="rekapBulan" onchange="muatData()"></select>
+        <select id="rekapTahun" onchange="muatData()"></select>
+      </div>
+      <div class="ringkasan">
+        <div class="box masuk"><div class="label">Masuk Bulan Ini</div><div class="val" id="rekapMasuk">Rp 0</div></div>
+        <div class="box keluar"><div class="label">Keluar Bulan Ini</div><div class="val" id="rekapKeluar">Rp 0</div></div>
+      </div>
+      <div class="rekap-untung">
+        <span>Keuntungan Bulan Ini</span>
+        <strong id="rekapUntung">Rp 0</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
     <div class="tabs">
       <button class="tab active" data-tab="minuman" onclick="setTab('minuman', this)">🥤 Minuman</button>
       <button class="tab" data-tab="jajanan" onclick="setTab('jajanan', this)">🍢 Jajanan</button>
@@ -209,32 +230,9 @@
     <div class="status" id="status"></div>
   </div>
 
-  <div class="card">
-    <div style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed var(--border-color);">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="font-size:14px;">📅 Rekap Bulanan</h3>
-        <button id="btnToggleRekap" onclick="toggleRekap()" style="width:auto; padding:6px 12px; font-size:12px; border-radius:20px; background:var(--primary-light); color:var(--primary); border:1px solid var(--primary); cursor:pointer; font-weight:600;">Tampilkan</button>
-      </div>
-      <div id="rekapBody" style="margin-top: 10px; display: none;">
-        <div class="rekap-select">
-          <select id="rekapBulan" onchange="muatData()"></select>
-          <select id="rekapTahun" onchange="muatData()"></select>
-        </div>
-        <div class="ringkasan">
-          <div class="box masuk"><div class="label">Masuk Bulan Ini</div><div class="val" id="rekapMasuk">Rp 0</div></div>
-          <div class="box keluar"><div class="label">Keluar Bulan Ini</div><div class="val" id="rekapKeluar">Rp 0</div></div>
-        </div>
-        <div class="rekap-untung">
-          <span>Keuntungan Bulan Ini</span>
-          <strong id="rekapUntung">Rp 0</strong>
-        </div>
-      </div>
-    </div>
-
-    <div style="display: flex; flex-direction: column; gap: 8px;">
-      <button class="btn-kelola-menu" style="margin-top: 0; font-size: 13px; padding: 12px;" onclick="bukaModalDaftarMenu()">📋 Lihat & Kelola Daftar Menu</button>
-      <button class="btn-kelola-menu" style="margin-top: 0; font-size: 13px; padding: 12px;" onclick="bukaModalRiwayat()">📜 Lihat Riwayat Transaksi</button>
-    </div>
+  <div class="card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+    <button class="btn-kelola-menu" style="margin-top: 0; font-size: 13px; padding: 12px;" onclick="bukaModalDaftarMenu()">📋 Lihat & Kelola Daftar Menu</button>
+    <button class="btn-kelola-menu" style="margin-top: 0; font-size: 13px; padding: 12px;" onclick="bukaModalRiwayat()">📜 Lihat Riwayat Transaksi</button>
   </div>
 
   <div class="logout-container">
