@@ -178,11 +178,13 @@
       <button type="button" class="tab" data-tab="keluar" onclick="setTab('keluar', this)">💸 Pengeluaran</button>
     </div>
 
-    <label for="tglTransaksi">Tanggal Transaksi (WIB)</label>
-    <div style="position: relative; margin-bottom: 12px;">
-      <input type="text" id="tglTransaksi" placeholder="dd/mm/yyyy" readonly style="width: 100%; padding-right: 48px; cursor: default;">
-      <span style="position: absolute; right: 0; top: 0; width: 48px; height: 100%; display: flex; align-items: center; justify-content: center; pointer-events: none; font-size: 18px;">📅</span>
-      <input type="date" id="hiddenDatePicker" onchange="handleKalenderPilih(this.value)" onclick="cobaShowPicker(event)" style="position: absolute; right: 0; top: 0; width: 48px; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: none; background: transparent;" aria-label="Pilih tanggal">
+    <div style="display: none;">
+      <label for="tglTransaksi">Tanggal Transaksi (WIB)</label>
+      <div style="position: relative; margin-bottom: 12px;">
+        <input type="text" id="tglTransaksi" placeholder="dd/mm/yyyy" readonly style="width: 100%; padding-right: 48px; cursor: default;">
+        <span style="position: absolute; right: 0; top: 0; width: 48px; height: 100%; display: flex; align-items: center; justify-content: center; pointer-events: none; font-size: 18px;">📅</span>
+        <input type="date" id="hiddenDatePicker" onchange="handleKalenderPilih(this.value)" onclick="cobaShowPicker(event)" style="position: absolute; right: 0; top: 0; width: 48px; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: none; background: transparent;" aria-label="Pilih tanggal">
+      </div>
     </div>
 
     <div id="panelPemasukan">
