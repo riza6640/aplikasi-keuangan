@@ -28,7 +28,6 @@ function getTodayWibString() {
   return `${d}/${m}/${w.year}`;
 }
 
-/* Parse dd/mm/yyyy → {d, m, y} */
 function parseTanggalInputWib(str) {
   if (!str) return null;
   const parts = str.split('/');
@@ -55,7 +54,7 @@ function handleKalenderPilih(val) {
   if (parts.length !== 3) return;
   const [y, m, d] = parts;
   document.getElementById('tglTransaksi').value = `${d}/${m}/${y}`;
-  lastAutoDate = null; // tandai dipilih manual oleh user
+  lastAutoDate = null;
 }
 
 function getTanggalLengkapWib() {
@@ -105,6 +104,16 @@ function refreshTanggalJikaLewatTengahMalam() {
   }
 }
 
+/* ============ TOGGLE REKAP BULANAN ============ */
+function toggleRekap() {
+  const body = document.getElementById('rekapBody');
+  const btn = document.getElementById('btnToggleRekap');
+  const hidden = body.style.display === 'none';
+  body.style.display = hidden ? 'block' : 'none';
+  btn.textContent = hidden ? 'Sembunyikan' : 'Tampilkan';
+  localStorage.setItem('rekap_visible', hidden ? '1' : '0');
+}
+
 /* ============ THEME ============ */
 function toggleTheme() {
   document.body.classList.toggle('dark-mode');
@@ -122,6 +131,12 @@ window.onload = function() {
   document.getElementById('tglTransaksi').value = todayStr;
   lastAutoDate = todayStr;
   inisialisasiDropdownRekap();
+
+  if (localStorage.getItem('rekap_visible') === '0') {
+    document.getElementById('rekapBody').style.display = 'none';
+    document.getElementById('btnToggleRekap').textContent = 'Tampilkan';
+  }
+
   if (sessionStorage.getItem('warung_logged_in') === 'true') {
     tampilkanAplikasi();
   } else {
