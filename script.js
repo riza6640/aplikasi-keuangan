@@ -377,29 +377,33 @@ async function simpanPemasukan() {
   btn.disabled = true;
   setStatus('Menyimpan pemasukan...');
 
-  try {
-    const totalNominal = keranjang.reduce((sum, item) => sum + item.harga * item.qty, 0);
-    const ringkasan = keranjang.map(item => `${item.qty} ${item.nama}`).join(', ');
-    const keterangan = keranjang.length > 1
-      ? `Jual: ${ringkasan}`
-      : `${keranjang[0].nama} (${keranjang[0].qty}x)`;
+  const saldoSebelum = saldoAktif;
+  const totalNominal = keranjang.reduce((sum, item) => sum + item.harga * item.qty, 0);
+  const ringkasan = keranjang.map(item => `${item.qty} ${item.nama}`).join(', ');
+  const keterangan = keranjang.length > 1
+    ? `Jual: ${ringkasan}`
+    : `${keranjang[0].nama} (${keranjang[0].qty}x)`;
 
-    await callAPI('addTransaction', {
+  setSaldoUI(saldoAktif + totalNominal);
+
+  try {
+    const res = await callAPI('addTransaction', {
       payload: {
         jenis: 'masuk',
         keterangan,
         nominal: totalNominal
       }
     });
+    if (res && res.success === false) throw new Error(res.error || 'Gagal menyimpan transaksi');
 
-    setSaldoUI(saldoAktif + totalNominal);
     keranjang = [];
     document.getElementById('uangDibayar').value = '';
     renderKeranjang();
     setTanggalInputKeHariIni();
     setStatus('Semua pemasukan tersimpan.');
-    await muatData();
+    muatData();
   } catch (err) {
+    setSaldoUI(saldoSebelum);
     setStatus('Gagal menyimpan: ' + err.message, true);
   } finally {
     btn.disabled = false;
@@ -418,21 +422,26 @@ async function simpanPengeluaran() {
   btn.disabled = true;
   setStatus('Menyimpan pengeluaran...');
 
+  const saldoSebelum = saldoAktif;
+  setSaldoUI(saldoAktif - nominal);
+
   try {
-    await callAPI('addTransaction', {
+    const res = await callAPI('addTransaction', {
       payload: {
         jenis: 'keluar',
         keterangan: ket,
         nominal
       }
     });
-    setSaldoUI(saldoAktif - nominal);
+    if (res && res.success === false) throw new Error(res.error || 'Gagal menyimpan transaksi');
+
     document.getElementById('ketKeluar').value = '';
     document.getElementById('nominalKeluar').value = '';
     setTanggalInputKeHariIni();
     setStatus('Pengeluaran tersimpan.');
-    await muatData();
+    muatData();
   } catch (err) {
+    setSaldoUI(saldoSebelum);
     setStatus('Gagal menyimpan: ' + err.message, true);
   } finally {
     btn.disabled = false;
@@ -516,15 +525,20 @@ function renderRiwayat() {
 
 async function hapusTransaksi(id) {
   if (!id) return;
+  const saldoSebelum = saldoAktif;
+  const target = transaksiBulanIni.find(t => t.id === id);
+
+  if (target) {
+    const delta = target.jenis === 'masuk' ? -(Number(target.nominal) || 0) : (Number(target.nominal) || 0);
+    setSaldoUI(saldoAktif + delta);
+  }
+
   try {
-    const target = transaksiBulanIni.find(t => t.id === id);
-    await callAPI('deleteTransaction', { id });
-    if (target) {
-      const delta = target.jenis === 'masuk' ? -(Number(target.nominal) || 0) : (Number(target.nominal) || 0);
-      setSaldoUI(saldoAktif + delta);
-    }
-    await muatData();
+    const res = await callAPI('deleteTransaction', { id });
+    if (res && res.success === false) throw new Error(res.error || 'Gagal menghapus transaksi');
+    muatData();
   } catch (err) {
+    setSaldoUI(saldoSebelum);
     setStatus('Gagal menghapus transaksi: ' + err.message, true);
   }
 }
