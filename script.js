@@ -1,10 +1,14 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbzQihhZz_ALQDT2mCm_0hTSp6dtcqZ1_jM_VzHKqsYFBI89PKr1U5FNjctEgMwyzx7U/exec';
 const PIN_RAHASIA = '1234';
 const CACHE_MENU_STORAGE_KEY = 'warung_teh_menu_cache_v1';
+const CACHE_SALDO_STORAGE_KEY = 'warung_teh_saldo_cache_v1';
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+const formatterIdr = new Intl.NumberFormat('id-ID');
 
 let menuData = { minuman: [], jajanan: [] };
 let transaksiBulanIni = [];
+let saldoAktif = 0;
 let tabAktif = 'minuman';
 let menuTabAktif = 'minuman';
 let filterAktif = 'semua';
@@ -18,7 +22,7 @@ const NAMA_BULAN = [
 ];
 
 function rupiah(n) {
-  return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+  return 'Rp ' + formatterIdr.format(Number(n) || 0);
 }
 
 function escapeHtml(str) {
@@ -39,6 +43,28 @@ function formatTimestampWib(raw) {
   const idxBulan = Number(bulan) - 1;
   const namaBulan = NAMA_BULAN[idxBulan] || bulan;
   return `${jam}, ${Number(hari)} ${namaBulan} ${tahun} WIB`;
+}
+
+function setSaldoUI(saldoTotal, simpanCache = true) {
+  saldoAktif = Number(saldoTotal) || 0;
+  const saldoEl = document.getElementById('saldo');
+  if (!saldoEl) return;
+  saldoEl.textContent = rupiah(saldoAktif);
+  saldoEl.className = 'saldo ' + (saldoAktif >= 0 ? 'plus' : 'minus');
+  if (simpanCache) {
+    try {
+      localStorage.setItem(CACHE_SALDO_STORAGE_KEY, String(saldoAktif));
+    } catch (_) {}
+  }
+}
+
+function muatSaldoDariCacheLokal() {
+  try {
+    const raw = localStorage.getItem(CACHE_SALDO_STORAGE_KEY);
+    if (raw !== null && raw !== '') {
+      setSaldoUI(Number(raw), false);
+    }
+  } catch (_) {}
 }
 
 function getWibNow() {
@@ -127,9 +153,9 @@ function tampilkanAplikasi() {
   document.getElementById('appContent').style.display = 'block';
   setTanggalInputKeHariIni();
   initRekapSelect();
+  muatSaldoDariCacheLokal();
   muatMenuDariCacheLokal();
-  muatMenu();
-  muatData();
+  Promise.allSettled([muatMenu(), muatData()]);
 }
 
 function initRekapSelect() {
@@ -190,7 +216,6 @@ function muatMenuDariCacheLokal() {
     if (parsed && Array.isArray(parsed.minuman) && Array.isArray(parsed.jajanan)) {
       menuData = parsed;
       renderMenu();
-      renderDaftarMenuModal();
     }
   } catch (_) {}
 }
@@ -202,9 +227,13 @@ async function muatMenu() {
       minuman: Array.isArray(data.minuman) ? data.minuman : [],
       jajanan: Array.isArray(data.jajanan) ? data.jajanan : []
     };
-    localStorage.setItem(CACHE_MENU_STORAGE_KEY, JSON.stringify(menuData));
+    try {
+      localStorage.setItem(CACHE_MENU_STORAGE_KEY, JSON.stringify(menuData));
+    } catch (_) {}
     renderMenu();
-    renderDaftarMenuModal();
+    if (document.getElementById('modalDaftarMenu').classList.contains('show')) {
+      renderDaftarMenuModal();
+    }
   } catch (err) {
     setStatus('Gagal memuat menu: ' + err.message, true);
   }
@@ -363,6 +392,7 @@ async function simpanPemasukan() {
       }
     });
 
+    setSaldoUI(saldoAktif + totalNominal);
     keranjang = [];
     document.getElementById('uangDibayar').value = '';
     renderKeranjang();
@@ -396,6 +426,7 @@ async function simpanPengeluaran() {
         nominal
       }
     });
+    setSaldoUI(saldoAktif - nominal);
     document.getElementById('ketKeluar').value = '';
     document.getElementById('nominalKeluar').value = '';
     setTanggalInputKeHariIni();
@@ -413,23 +444,23 @@ async function muatData() {
   const tahun = Number(document.getElementById('rekapTahun').value);
   try {
     const res = await callAPI('getDataByMonth', { bulan, tahun });
-    const saldoEl = document.getElementById('saldo');
-    const saldoTotal = Number(res.saldoTotal) || 0;
-    saldoEl.textContent = rupiah(saldoTotal);
-    saldoEl.className = 'saldo ' + (saldoTotal >= 0 ? 'plus' : 'minus');
+    setSaldoUI(Number(res.saldoTotal) || 0);
 
     transaksiBulanIni = Array.isArray(res.data) ? res.data.slice().reverse() : [];
     let masuk = 0;
     let keluar = 0;
-    transaksiBulanIni.forEach(t => {
+    for (let i = 0; i < transaksiBulanIni.length; i++) {
+      const t = transaksiBulanIni[i];
       if (t.jenis === 'masuk') masuk += Number(t.nominal) || 0;
       else if (t.jenis === 'keluar') keluar += Number(t.nominal) || 0;
-    });
+    }
 
     document.getElementById('rekapMasuk').textContent = rupiah(masuk);
     document.getElementById('rekapKeluar').textContent = rupiah(keluar);
     document.getElementById('rekapUntung').textContent = rupiah(masuk - keluar);
-    renderRiwayat();
+    if (document.getElementById('modalRiwayat').classList.contains('show')) {
+      renderRiwayat();
+    }
   } catch (err) {
     setStatus('Gagal memuat data: ' + err.message, true);
   }
@@ -486,7 +517,12 @@ function renderRiwayat() {
 async function hapusTransaksi(id) {
   if (!id) return;
   try {
+    const target = transaksiBulanIni.find(t => t.id === id);
     await callAPI('deleteTransaction', { id });
+    if (target) {
+      const delta = target.jenis === 'masuk' ? -(Number(target.nominal) || 0) : (Number(target.nominal) || 0);
+      setSaldoUI(saldoAktif + delta);
+    }
     await muatData();
   } catch (err) {
     setStatus('Gagal menghapus transaksi: ' + err.message, true);
