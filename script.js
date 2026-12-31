@@ -186,7 +186,7 @@ function tampilkanAplikasi() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appContent').style.display = 'block';
   setTanggalInputKeHariIni();
-  initRekapSelect(true);
+  sinkronPeriodeSekarang(true);
   muatSaldoDariCacheLokal();
   muatRekapDariCacheLokal(periodeAktifKey);
   muatMenuDariCacheLokal();
@@ -197,21 +197,15 @@ function ensureRekapOptions(bulanIni, tahunIni) {
   const selBulan = document.getElementById('rekapBulan');
   const selTahun = document.getElementById('rekapTahun');
 
-  if (selBulan.options.length !== 12) {
-    selBulan.innerHTML = NAMA_BULAN.map((nama, idx) =>
-      `<option value="${idx}">${nama}</option>`
-    ).join('');
-  }
+  selBulan.innerHTML = NAMA_BULAN.map((nama, idx) =>
+    `<option value="${idx}">${nama}</option>`
+  ).join('');
 
   const years = [tahunIni - 1, tahunIni, tahunIni + 1];
-  const currentYears = Array.from(selTahun.options).map(o => Number(o.value));
-  const sameYears = years.length === currentYears.length && years.every((y, i) => y === currentYears[i]);
-  if (!sameYears) {
-    selTahun.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
-  }
+  selTahun.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
 }
 
-function initRekapSelect(forceLatest = false) {
+function sinkronPeriodeSekarang(resetRiwayatJikaBeda = true) {
   const selBulan = document.getElementById('rekapBulan');
   const selTahun = document.getElementById('rekapTahun');
   const wib = getWibNow();
@@ -219,16 +213,13 @@ function initRekapSelect(forceLatest = false) {
   const tahunIni = wib.getUTCFullYear();
 
   ensureRekapOptions(bulanIni, tahunIni);
+  selBulan.value = String(bulanIni);
+  selTahun.value = String(tahunIni);
 
   const nextKey = `${tahunIni}-${bulanIni}`;
   const changed = periodeAktifKey && periodeAktifKey !== nextKey;
 
-  if (forceLatest || !periodeAktifKey || changed) {
-    selBulan.value = String(bulanIni);
-    selTahun.value = String(tahunIni);
-  }
-
-  if (changed) {
+  if (changed && resetRiwayatJikaBeda) {
     transaksiBulanIni = [];
     tampilkanSemuaTransaksi = false;
     renderRiwayat();
@@ -239,6 +230,10 @@ function initRekapSelect(forceLatest = false) {
   return changed;
 }
 
+function initRekapSelect(forceLatest = false) {
+  return sinkronPeriodeSekarang(forceLatest);
+}
+
 function toggleRekap() {
   const body = document.getElementById('rekapBody');
   const btn = document.getElementById('btnToggleRekap');
@@ -246,7 +241,7 @@ function toggleRekap() {
   body.style.display = isHidden ? 'block' : 'none';
   btn.textContent = isHidden ? 'Sembunyikan' : 'Tampilkan';
   if (isHidden) {
-    initRekapSelect(true);
+    sinkronPeriodeSekarang(true);
     muatData(true, true);
   }
 }
@@ -465,7 +460,7 @@ async function simpanPemasukan() {
     document.getElementById('uangDibayar').value = '';
     renderKeranjang();
     setTanggalInputKeHariIni();
-    initRekapSelect(true);
+    sinkronPeriodeSekarang(true);
     setStatus('Semua pemasukan tersimpan.');
     muatData(false, true);
   } catch (err) {
@@ -504,7 +499,7 @@ async function simpanPengeluaran() {
     document.getElementById('ketKeluar').value = '';
     document.getElementById('nominalKeluar').value = '';
     setTanggalInputKeHariIni();
-    initRekapSelect(true);
+    sinkronPeriodeSekarang(true);
     setStatus('Pengeluaran tersimpan.');
     muatData(false, true);
   } catch (err) {
@@ -713,7 +708,7 @@ function sinkronSaatKembali() {
   if (sessionStorage.getItem('warung_auth') !== 'ok') return;
   if (Date.now() - lastSyncMs < 4000) return;
   setTanggalInputKeHariIni();
-  const changed = initRekapSelect(true);
+  const changed = sinkronPeriodeSekarang(true);
   const isModalRiwayatOpen = document.getElementById('modalRiwayat').classList.contains('show');
   Promise.allSettled([
     muatMenu(true),
@@ -741,7 +736,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const today = getTodayIsoDateWib();
     if (tanggalTerakhirWib && today !== tanggalTerakhirWib) {
       setTanggalInputKeHariIni();
-      initRekapSelect(true);
+      sinkronPeriodeSekarang(true);
       muatData(true, true);
     }
   }, 60000);
