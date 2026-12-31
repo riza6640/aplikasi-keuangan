@@ -2,6 +2,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzQihhZz_ALQDT2mCm_0hTS
 const PIN_RAHASIA = '1234';
 const CACHE_MENU_STORAGE_KEY = 'warung_teh_menu_cache_v1';
 const CACHE_SALDO_STORAGE_KEY = 'warung_teh_saldo_cache_v1';
+const CACHE_REKAP_STORAGE_KEY = 'warung_teh_rekap_cache_v1';
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 
 const formatterIdr = new Intl.NumberFormat('id-ID');
@@ -15,6 +16,7 @@ let filterAktif = 'semua';
 let keranjang = [];
 let tampilkanSemuaTransaksi = false;
 let tanggalTerakhirWib = '';
+let periodeAktifKey = '';
 let lastSyncMs = 0;
 
 const NAMA_BULAN = [
@@ -64,6 +66,37 @@ function muatSaldoDariCacheLokal() {
     const raw = localStorage.getItem(CACHE_SALDO_STORAGE_KEY);
     if (raw !== null && raw !== '') {
       setSaldoUI(Number(raw), false);
+    }
+  } catch (_) {}
+}
+
+function setRekapUI(periodeKey, masuk, keluar, simpanCache = true) {
+  const m = Number(masuk) || 0;
+  const k = Number(keluar) || 0;
+  const u = m - k;
+  document.getElementById('rekapMasuk').textContent = rupiah(m);
+  document.getElementById('rekapKeluar').textContent = rupiah(k);
+  document.getElementById('rekapUntung').textContent = rupiah(u);
+
+  if (simpanCache && periodeKey) {
+    try {
+      localStorage.setItem(CACHE_REKAP_STORAGE_KEY, JSON.stringify({
+        periodeKey,
+        masuk: m,
+        keluar: k,
+        untung: u
+      }));
+    } catch (_) {}
+  }
+}
+
+function muatRekapDariCacheLokal(periodeKey) {
+  try {
+    const raw = localStorage.getItem(CACHE_REKAP_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.periodeKey === periodeKey) {
+      setRekapUI(periodeKey, parsed.masuk, parsed.keluar, false);
     }
   } catch (_) {}
 }
@@ -155,28 +188,55 @@ function tampilkanAplikasi() {
   setTanggalInputKeHariIni();
   initRekapSelect(true);
   muatSaldoDariCacheLokal();
+  muatRekapDariCacheLokal(periodeAktifKey);
   muatMenuDariCacheLokal();
-  Promise.allSettled([muatMenu(true), muatData(true)]);
+  Promise.allSettled([muatMenu(true), muatData(true, true)]);
 }
 
-function initRekapSelect(forceSync = false) {
+function ensureRekapOptions(bulanIni, tahunIni) {
+  const selBulan = document.getElementById('rekapBulan');
+  const selTahun = document.getElementById('rekapTahun');
+
+  if (selBulan.options.length !== 12) {
+    selBulan.innerHTML = NAMA_BULAN.map((nama, idx) =>
+      `<option value="${idx}">${nama}</option>`
+    ).join('');
+  }
+
+  const years = [tahunIni - 1, tahunIni, tahunIni + 1];
+  const currentYears = Array.from(selTahun.options).map(o => Number(o.value));
+  const sameYears = years.length === currentYears.length && years.every((y, i) => y === currentYears[i]);
+  if (!sameYears) {
+    selTahun.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+  }
+}
+
+function initRekapSelect(forceLatest = false) {
   const selBulan = document.getElementById('rekapBulan');
   const selTahun = document.getElementById('rekapTahun');
   const wib = getWibNow();
   const bulanIni = wib.getUTCMonth();
   const tahunIni = wib.getUTCFullYear();
 
-  const tahunOptionExists = Array.from(selTahun.options).some(o => Number(o.value) === tahunIni);
-  if (selBulan.options.length === 0 || !tahunOptionExists) {
-    selBulan.innerHTML = NAMA_BULAN.map((nama, idx) =>
-      `<option value="${idx}"${idx === bulanIni ? ' selected' : ''}>${nama}</option>`
-    ).join('');
-    const years = [tahunIni - 1, tahunIni, tahunIni + 1];
-    selTahun.innerHTML = years.map(y =>
-      `<option value="${y}"${y === tahunIni ? ' selected' : ''}>${y}</option>`
-    ).join('');
-    if (forceSync) muatData(true);
+  ensureRekapOptions(bulanIni, tahunIni);
+
+  const nextKey = `${tahunIni}-${bulanIni}`;
+  const changed = periodeAktifKey && periodeAktifKey !== nextKey;
+
+  if (forceLatest || !periodeAktifKey || changed) {
+    selBulan.value = String(bulanIni);
+    selTahun.value = String(tahunIni);
   }
+
+  if (changed) {
+    transaksiBulanIni = [];
+    tampilkanSemuaTransaksi = false;
+    renderRiwayat();
+    setRekapUI(nextKey, 0, 0, true);
+  }
+
+  periodeAktifKey = nextKey;
+  return changed;
 }
 
 function toggleRekap() {
@@ -185,7 +245,10 @@ function toggleRekap() {
   const isHidden = body.style.display === 'none';
   body.style.display = isHidden ? 'block' : 'none';
   btn.textContent = isHidden ? 'Sembunyikan' : 'Tampilkan';
-  if (isHidden) muatData(true);
+  if (isHidden) {
+    initRekapSelect(true);
+    muatData(true, true);
+  }
 }
 
 function setStatus(msg, isErr = false) {
@@ -402,9 +465,9 @@ async function simpanPemasukan() {
     document.getElementById('uangDibayar').value = '';
     renderKeranjang();
     setTanggalInputKeHariIni();
-    initRekapSelect(false);
+    initRekapSelect(true);
     setStatus('Semua pemasukan tersimpan.');
-    muatData(false);
+    muatData(false, true);
   } catch (err) {
     setSaldoUI(saldoSebelum);
     setStatus('Gagal menyimpan: ' + err.message, true);
@@ -441,9 +504,9 @@ async function simpanPengeluaran() {
     document.getElementById('ketKeluar').value = '';
     document.getElementById('nominalKeluar').value = '';
     setTanggalInputKeHariIni();
-    initRekapSelect(false);
+    initRekapSelect(true);
     setStatus('Pengeluaran tersimpan.');
-    muatData(false);
+    muatData(false, true);
   } catch (err) {
     setSaldoUI(saldoSebelum);
     setStatus('Gagal menyimpan: ' + err.message, true);
@@ -452,28 +515,32 @@ async function simpanPengeluaran() {
   }
 }
 
-async function muatData(forceRefresh = false) {
+async function muatData(forceRefresh = false, summaryOnly = false) {
   const bulan = Number(document.getElementById('rekapBulan').value);
   const tahun = Number(document.getElementById('rekapTahun').value);
+  const periodeKey = `${tahun}-${bulan}`;
+  const isModalRiwayatOpen = document.getElementById('modalRiwayat').classList.contains('show');
+  const onlySummary = summaryOnly && !isModalRiwayatOpen;
+
   try {
-    const res = await callAPI('getDataByMonth', { bulan, tahun, forceRefresh });
+    const res = await callAPI('getDataByMonth', {
+      bulan,
+      tahun,
+      forceRefresh,
+      summaryOnly: onlySummary
+    });
     lastSyncMs = Date.now();
     setSaldoUI(Number(res.saldoTotal) || 0);
 
-    transaksiBulanIni = Array.isArray(res.data) ? res.data.slice().reverse() : [];
-    let masuk = 0;
-    let keluar = 0;
-    for (let i = 0; i < transaksiBulanIni.length; i++) {
-      const t = transaksiBulanIni[i];
-      if (t.jenis === 'masuk') masuk += Number(t.nominal) || 0;
-      else if (t.jenis === 'keluar') keluar += Number(t.nominal) || 0;
-    }
+    const masuk = Number(res.masukBulanIni) || 0;
+    const keluar = Number(res.keluarBulanIni) || 0;
+    setRekapUI(periodeKey, masuk, keluar, true);
 
-    document.getElementById('rekapMasuk').textContent = rupiah(masuk);
-    document.getElementById('rekapKeluar').textContent = rupiah(keluar);
-    document.getElementById('rekapUntung').textContent = rupiah(masuk - keluar);
-    if (document.getElementById('modalRiwayat').classList.contains('show')) {
-      renderRiwayat();
+    if (!onlySummary) {
+      transaksiBulanIni = Array.isArray(res.data) ? res.data.slice().reverse() : [];
+      if (isModalRiwayatOpen) {
+        renderRiwayat();
+      }
     }
   } catch (err) {
     setStatus('Gagal memuat data: ' + err.message, true);
@@ -536,15 +603,18 @@ async function hapusTransaksi(id) {
   if (target) {
     const delta = target.jenis === 'masuk' ? -(Number(target.nominal) || 0) : (Number(target.nominal) || 0);
     setSaldoUI(saldoAktif + delta);
+    transaksiBulanIni = transaksiBulanIni.filter(t => t.id !== id);
+    renderRiwayat();
   }
 
   try {
     const res = await callAPI('deleteTransaction', { id });
     if (res && res.success === false) throw new Error(res.error || 'Gagal menghapus transaksi');
-    muatData(false);
+    muatData(false, false);
   } catch (err) {
     setSaldoUI(saldoSebelum);
     setStatus('Gagal menghapus transaksi: ' + err.message, true);
+    muatData(true, false);
   }
 }
 
@@ -623,7 +693,7 @@ async function hapusMenu(jenis, nama) {
 function bukaModalRiwayat() {
   renderRiwayat();
   document.getElementById('modalRiwayat').classList.add('show');
-  muatData(true);
+  muatData(true, false);
 }
 
 function tutupModalRiwayat() {
@@ -643,8 +713,12 @@ function sinkronSaatKembali() {
   if (sessionStorage.getItem('warung_auth') !== 'ok') return;
   if (Date.now() - lastSyncMs < 4000) return;
   setTanggalInputKeHariIni();
-  initRekapSelect(false);
-  Promise.allSettled([muatMenu(true), muatData(true)]);
+  const changed = initRekapSelect(true);
+  const isModalRiwayatOpen = document.getElementById('modalRiwayat').classList.contains('show');
+  Promise.allSettled([
+    muatMenu(true),
+    muatData(true, changed ? true : !isModalRiwayatOpen)
+  ]);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -668,6 +742,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tanggalTerakhirWib && today !== tanggalTerakhirWib) {
       setTanggalInputKeHariIni();
       initRekapSelect(true);
+      muatData(true, true);
     }
   }, 60000);
 });
