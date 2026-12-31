@@ -97,6 +97,8 @@ function muatRekapDariCacheLokal(periodeKey) {
     const parsed = JSON.parse(raw);
     if (parsed && parsed.periodeKey === periodeKey) {
       setRekapUI(periodeKey, parsed.masuk, parsed.keluar, false);
+    } else {
+      localStorage.removeItem(CACHE_REKAP_STORAGE_KEY);
     }
   } catch (_) {}
 }
@@ -190,7 +192,11 @@ function tampilkanAplikasi() {
   muatSaldoDariCacheLokal();
   muatRekapDariCacheLokal(periodeAktifKey);
   muatMenuDariCacheLokal();
-  Promise.allSettled([muatMenu(true), muatData(true, true)]);
+
+  requestAnimationFrame(() => {
+    sinkronPeriodeSekarang(false);
+    Promise.allSettled([muatMenu(true), muatData(true, true)]);
+  });
 }
 
 function ensureRekapOptions(bulanIni, tahunIni) {
@@ -208,17 +214,22 @@ function ensureRekapOptions(bulanIni, tahunIni) {
 function sinkronPeriodeSekarang(resetRiwayatJikaBeda = true) {
   const selBulan = document.getElementById('rekapBulan');
   const selTahun = document.getElementById('rekapTahun');
+  if (!selBulan || !selTahun) return false;
+
   const wib = getWibNow();
   const bulanIni = wib.getUTCMonth();
   const tahunIni = wib.getUTCFullYear();
+  const nextKey = `${tahunIni}-${bulanIni}`;
 
   ensureRekapOptions(bulanIni, tahunIni);
+  selBulan.selectedIndex = bulanIni;
   selBulan.value = String(bulanIni);
+
+  const idxTahun = Array.from(selTahun.options).findIndex(o => Number(o.value) === tahunIni);
+  if (idxTahun >= 0) selTahun.selectedIndex = idxTahun;
   selTahun.value = String(tahunIni);
 
-  const nextKey = `${tahunIni}-${bulanIni}`;
-  const changed = periodeAktifKey && periodeAktifKey !== nextKey;
-
+  const changed = Boolean(periodeAktifKey && periodeAktifKey !== nextKey);
   if (changed && resetRiwayatJikaBeda) {
     transaksiBulanIni = [];
     tampilkanSemuaTransaksi = false;
@@ -722,6 +733,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   updateThemeButton();
   setTanggalInputKeHariIni();
+  sinkronPeriodeSekarang(false);
 
   if (sessionStorage.getItem('warung_auth') === 'ok') {
     tampilkanAplikasi();
