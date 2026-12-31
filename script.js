@@ -3,6 +3,7 @@ const PIN_RAHASIA = '1234';
 const CACHE_MENU_STORAGE_KEY = 'warung_teh_menu_cache_v1';
 const CACHE_SALDO_STORAGE_KEY = 'warung_teh_saldo_cache_v1';
 const CACHE_REKAP_STORAGE_KEY = 'warung_teh_rekap_cache_v1';
+const CACHE_TIME_OFFSET_KEY = 'warung_teh_time_offset_v1';
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 
 const formatterIdr = new Intl.NumberFormat('id-ID');
@@ -18,6 +19,7 @@ let tampilkanSemuaTransaksi = false;
 let tanggalTerakhirWib = '';
 let periodeAktifKey = '';
 let lastSyncMs = 0;
+let serverTimeOffsetMs = 0;
 
 const NAMA_BULAN = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -46,6 +48,25 @@ function formatTimestampWib(raw) {
   const idxBulan = Number(bulan) - 1;
   const namaBulan = NAMA_BULAN[idxBulan] || bulan;
   return `${jam}, ${Number(hari)} ${namaBulan} ${tahun} WIB`;
+}
+
+function muatTimeOffsetDariCacheLokal() {
+  try {
+    const raw = localStorage.getItem(CACHE_TIME_OFFSET_KEY);
+    if (raw !== null && raw !== '') {
+      const parsed = Number(raw);
+      if (Number.isFinite(parsed)) serverTimeOffsetMs = parsed;
+    }
+  } catch (_) {}
+}
+
+function updateServerTimeOffset(serverMs) {
+  const ms = Number(serverMs);
+  if (!Number.isFinite(ms) || ms <= 0) return;
+  serverTimeOffsetMs = ms - Date.now();
+  try {
+    localStorage.setItem(CACHE_TIME_OFFSET_KEY, String(serverTimeOffsetMs));
+  } catch (_) {}
 }
 
 function setSaldoUI(saldoTotal, simpanCache = true) {
@@ -103,8 +124,12 @@ function muatRekapDariCacheLokal(periodeKey) {
   } catch (_) {}
 }
 
+function getEffectiveNowMs() {
+  return Date.now() + serverTimeOffsetMs;
+}
+
 function getWibNow() {
-  const now = new Date();
+  const now = new Date(getEffectiveNowMs());
   const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
   return new Date(utcMs + WIB_OFFSET_MS);
 }
@@ -187,6 +212,7 @@ function prosesLogout() {
 function tampilkanAplikasi() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appContent').style.display = 'block';
+  muatTimeOffsetDariCacheLokal();
   setTanggalInputKeHariIni();
   sinkronPeriodeSekarang(true);
   muatSaldoDariCacheLokal();
@@ -268,6 +294,13 @@ async function callAPI(action, extra = {}) {
     method: 'POST',
     body: JSON.stringify({ action, ...extra })
   });
+
+  const dateHeader = res.headers.get('date');
+  if (dateHeader) {
+    const parsedHeaderMs = Date.parse(dateHeader);
+    if (Number.isFinite(parsedHeaderMs)) updateServerTimeOffset(parsedHeaderMs);
+  }
+
   const text = await res.text();
   let data;
   try {
@@ -276,6 +309,7 @@ async function callAPI(action, extra = {}) {
     throw new Error('Respons server tidak valid');
   }
   if (data && data.error) throw new Error(data.error);
+  if (data && data.serverTimeMs) updateServerTimeOffset(data.serverTimeMs);
   return data;
 }
 
@@ -538,6 +572,14 @@ async function muatData(forceRefresh = false, summaryOnly = false) {
     lastSyncMs = Date.now();
     setSaldoUI(Number(res.saldoTotal) || 0);
 
+    if (res.periodeWib && typeof res.periodeWib.bulan === 'number' && typeof res.periodeWib.tahun === 'number') {
+      const serverKey = `${res.periodeWib.tahun}-${res.periodeWib.bulan}`;
+      if (periodeAktifKey && periodeAktifKey !== serverKey) {
+        setTanggalInputKeHariIni();
+        sinkronPeriodeSekarang(true);
+      }
+    }
+
     const masuk = Number(res.masukBulanIni) || 0;
     const keluar = Number(res.keluarBulanIni) || 0;
     setRekapUI(periodeKey, masuk, keluar, true);
@@ -732,6 +774,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.classList.add('dark-mode');
   }
   updateThemeButton();
+  muatTimeOffsetDariCacheLokal();
   setTanggalInputKeHariIni();
   sinkronPeriodeSekarang(false);
 
