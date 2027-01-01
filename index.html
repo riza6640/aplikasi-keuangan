@@ -367,7 +367,7 @@
     .filter {
       display: flex;
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 0;
     }
 
     .filter button {
@@ -582,18 +582,22 @@
   </div>
 
   <div id="modalRiwayat" class="modal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3>Riwayat Transaksi</h3>
-        <button type="button" class="btn-secondary" onclick="tutupModalRiwayat()">✕</button>
+    <div class="modal-card modal-card--fixed">
+      <div class="modal-sticky-header">
+        <div class="modal-head">
+          <h3>Riwayat Transaksi</h3>
+          <button type="button" class="btn-secondary" onclick="tutupModalRiwayat()">✕</button>
+        </div>
+        <div class="filter">
+          <button type="button" class="active" onclick="setFilter('semua', this)">Semua</button>
+          <button type="button" onclick="setFilter('masuk', this)">Masuk</button>
+          <button type="button" onclick="setFilter('keluar', this)">Keluar</button>
+        </div>
       </div>
-      <div class="filter">
-        <button type="button" class="active" onclick="setFilter('semua', this)">Semua</button>
-        <button type="button" onclick="setFilter('masuk', this)">Masuk</button>
-        <button type="button" onclick="setFilter('keluar', this)">Keluar</button>
+      <div class="modal-scroll-body">
+        <div id="list"></div>
+        <button id="btnLihatTransaksi" type="button" class="btn-secondary" style="width: 100%; margin-top: 10px; display: none;" onclick="toggleLihatTransaksi()"></button>
       </div>
-      <div id="list"></div>
-      <button id="btnLihatTransaksi" type="button" class="btn-secondary" style="width: 100%; margin-top: 10px; display: none;" onclick="toggleLihatTransaksi()"></button>
     </div>
   </div>
 
