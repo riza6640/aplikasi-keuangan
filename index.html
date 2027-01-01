@@ -476,7 +476,17 @@
 
       <div id="panelPemasukan">
         <label for="cariMenu">Cari Menu</label>
-        <input id="cariMenu" type="text" placeholder="Ketik nama menu..." oninput="renderMenu()" />
+        <input
+          id="cariMenu"
+          name="cari_menu_warung_teh"
+          type="search"
+          placeholder="Ketik nama menu..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          oninput="renderMenu()"
+        />
 
         <div class="row-2">
           <div>
@@ -653,12 +663,23 @@
           <button id="pickerTabMinuman" type="button" class="tab active" onclick="setPickerTab('minuman')">🥤 Minuman</button>
           <button id="pickerTabJajanan" type="button" class="tab" onclick="setPickerTab('jajanan')">🍢 Jajanan</button>
         </div>
-        <input id="pickerCariMenu" class="picker-search" type="text" placeholder="Cari nama menu..." oninput="renderModalPilihMenu()" />
+        <input
+          id="pickerCariMenu"
+          name="picker_cari_menu_warung_teh"
+          class="picker-search"
+          type="search"
+          placeholder="Cari nama menu..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          oninput="renderModalPilihMenu()"
+        />
       </div>
       <div id="listPickerMenu" class="modal-scroll-body"></div>
     </div>
   </div>
 
-  <script src="script.js?v=20270101-3"></script>
+  <script src="script.js?v=20270101-4"></script>
 </body>
 </html>
