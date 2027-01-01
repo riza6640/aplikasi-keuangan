@@ -5,6 +5,7 @@ const CACHE_SALDO_STORAGE_KEY = 'warung_teh_saldo_cache_v1';
 const CACHE_REKAP_STORAGE_KEY = 'warung_teh_rekap_cache_v1';
 const CACHE_TIME_OFFSET_KEY = 'warung_teh_time_offset_v1';
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const formatterIdr = new Intl.NumberFormat('id-ID');
 
@@ -21,6 +22,7 @@ let tanggalTerakhirWib = '';
 let periodeAktifKey = '';
 let lastSyncMs = 0;
 let serverTimeOffsetMs = 0;
+let rolloverTimerId = null;
 
 const NAMA_BULAN = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -68,6 +70,27 @@ function updateServerTimeOffset(serverMs) {
   try {
     localStorage.setItem(CACHE_TIME_OFFSET_KEY, String(serverTimeOffsetMs));
   } catch (_) {}
+}
+
+function syncOffsetFromPeriodeWib(periodeWib) {
+  if (!periodeWib || !periodeWib.tanggalIso) return;
+  const match = String(periodeWib.tanggalIso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return;
+
+  const [, yStr, mStr, dStr] = match;
+  const serverDayStartWibMs = Date.UTC(Number(yStr), Number(mStr) - 1, Number(dStr)) - WIB_OFFSET_MS;
+  const currentIso = getTodayIsoDateWib();
+
+  if (currentIso !== periodeWib.tanggalIso) {
+    const targetMs = serverDayStartWibMs + 60 * 1000;
+    updateServerTimeOffset(targetMs);
+    return;
+  }
+
+  const diffMs = Math.abs((Date.now() + serverTimeOffsetMs) - serverDayStartWibMs);
+  if (diffMs > DAY_MS) {
+    updateServerTimeOffset(serverDayStartWibMs + 60 * 1000);
+  }
 }
 
 function setSaldoUI(saldoTotal, simpanCache = true) {
@@ -219,6 +242,7 @@ function tampilkanAplikasi() {
   muatSaldoDariCacheLokal();
   muatRekapDariCacheLokal(periodeAktifKey);
   muatMenuDariCacheLokal();
+  jadwalkanCekLewat0001Wib();
 
   requestAnimationFrame(() => {
     sinkronPeriodeSekarang(false);
@@ -666,8 +690,10 @@ async function muatData(forceRefresh = false, summaryOnly = false) {
     setSaldoUI(Number(res.saldoTotal) || 0);
 
     if (res.periodeWib && typeof res.periodeWib.bulan === 'number' && typeof res.periodeWib.tahun === 'number') {
+      syncOffsetFromPeriodeWib(res.periodeWib);
       const serverKey = `${res.periodeWib.tahun}-${res.periodeWib.bulan}`;
-      if (periodeAktifKey && periodeAktifKey !== serverKey) {
+      const serverIso = res.periodeWib.tanggalIso;
+      if ((periodeAktifKey && periodeAktifKey !== serverKey) || (serverIso && tanggalTerakhirWib !== serverIso)) {
         setTanggalInputKeHariIni();
         sinkronPeriodeSekarang(true);
       }
@@ -850,11 +876,40 @@ async function bukaSheet() {
   }
 }
 
+function cekPergantianHariWib() {
+  const today = getTodayIsoDateWib();
+  if (tanggalTerakhirWib && today !== tanggalTerakhirWib) {
+    setTanggalInputKeHariIni();
+    sinkronPeriodeSekarang(true);
+    if (sessionStorage.getItem('warung_auth') === 'ok') {
+      muatData(true, true);
+    }
+  }
+}
+
+function jadwalkanCekLewat0001Wib() {
+  if (rolloverTimerId) clearTimeout(rolloverTimerId);
+  const wib = getWibNow();
+  const next0001WibUtcMs = Date.UTC(
+    wib.getUTCFullYear(),
+    wib.getUTCMonth(),
+    wib.getUTCDate() + 1,
+    0, 1, 0, 0
+  ) - WIB_OFFSET_MS;
+  const delayMs = Math.max(1000, next0001WibUtcMs - getEffectiveNowMs());
+
+  rolloverTimerId = setTimeout(() => {
+    cekPergantianHariWib();
+    jadwalkanCekLewat0001Wib();
+  }, delayMs);
+}
+
 function sinkronSaatKembali() {
   if (sessionStorage.getItem('warung_auth') !== 'ok') return;
   if (Date.now() - lastSyncMs < 4000) return;
   setTanggalInputKeHariIni();
   const changed = sinkronPeriodeSekarang(true);
+  jadwalkanCekLewat0001Wib();
   const isModalRiwayatOpen = document.getElementById('modalRiwayat').classList.contains('show');
   Promise.allSettled([
     muatMenu(true),
@@ -870,6 +925,7 @@ document.addEventListener('DOMContentLoaded', () => {
   muatTimeOffsetDariCacheLokal();
   setTanggalInputKeHariIni();
   sinkronPeriodeSekarang(false);
+  jadwalkanCekLewat0001Wib();
 
   if (sessionStorage.getItem('warung_auth') === 'ok') {
     tampilkanAplikasi();
@@ -881,11 +937,6 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('focus', sinkronSaatKembali);
 
   setInterval(() => {
-    const today = getTodayIsoDateWib();
-    if (tanggalTerakhirWib && today !== tanggalTerakhirWib) {
-      setTanggalInputKeHariIni();
-      sinkronPeriodeSekarang(true);
-      muatData(true, true);
-    }
-  }, 60000);
+    cekPergantianHariWib();
+  }, 30000);
 });
