@@ -82,8 +82,14 @@ function syncOffsetFromPeriodeWib(periodeWib) {
   const currentIso = getTodayIsoDateWib();
 
   if (currentIso !== periodeWib.tanggalIso) {
-    const targetMs = serverDayStartWibMs + 60 * 1000;
-    updateServerTimeOffset(targetMs);
+    try { localStorage.removeItem(CACHE_TIME_OFFSET_KEY); } catch (_) {}
+    const wibNow = getWibNow();
+    const jamMs =
+      (wibNow.getUTCHours() * 3600 + wibNow.getUTCMinutes() * 60 + wibNow.getUTCSeconds()) * 1000;
+    const clampedJamMs = Math.min(Math.max(jamMs, 60 * 1000), DAY_MS - 60 * 1000);
+    updateServerTimeOffset(serverDayStartWibMs + clampedJamMs);
+    setTanggalInputKeHariIni();
+    sinkronPeriodeSekarang(true);
     return;
   }
 
