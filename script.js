@@ -13,6 +13,7 @@ let transaksiBulanIni = [];
 let saldoAktif = 0;
 let tabAktif = 'minuman';
 let menuTabAktif = 'minuman';
+let pickerTabAktif = 'minuman';
 let filterAktif = 'semua';
 let keranjang = [];
 let tampilkanSemuaTransaksi = false;
@@ -356,6 +357,13 @@ function setTab(tab, el) {
   renderMenu();
 }
 
+function sinkronLabelMenuTerpilih() {
+  const info = getSelectedMenuInfo();
+  const labelEl = document.getElementById('labelMenuTerpilih');
+  if (!labelEl) return;
+  labelEl.textContent = info ? `${info.nama} — ${rupiah(info.harga)}` : '— Pilih menu —';
+}
+
 function renderMenu() {
   const keyword = (document.getElementById('cariMenu').value || '').trim().toLowerCase();
   let listForDropdown = [];
@@ -383,7 +391,92 @@ function renderMenu() {
       return `<option value="${escapeHtml(m.nama)}" data-harga="${Number(m.harga) || 0}" data-jenis="${m._jenis}">${label}</option>`;
     }).join('');
   }
+  sinkronLabelMenuTerpilih();
   hitungTotal();
+}
+
+function bukaModalPilihMenu() {
+  const keyword = (document.getElementById('cariMenu').value || '').trim();
+  const searchEl = document.getElementById('pickerCariMenu');
+  if (searchEl) searchEl.value = keyword;
+  setPickerTab(tabAktif === 'jajanan' ? 'jajanan' : 'minuman');
+  document.getElementById('modalPilihMenu').classList.add('show');
+}
+
+function tutupModalPilihMenu() {
+  document.getElementById('modalPilihMenu').classList.remove('show');
+}
+
+function setPickerTab(jenis) {
+  pickerTabAktif = jenis === 'jajanan' ? 'jajanan' : 'minuman';
+  const btnMinuman = document.getElementById('pickerTabMinuman');
+  const btnJajanan = document.getElementById('pickerTabJajanan');
+  if (btnMinuman) btnMinuman.classList.toggle('active', pickerTabAktif === 'minuman');
+  if (btnJajanan) btnJajanan.classList.toggle('active', pickerTabAktif === 'jajanan');
+  renderModalPilihMenu();
+}
+
+function renderModalPilihMenu() {
+  const listEl = document.getElementById('listPickerMenu');
+  if (!listEl) return;
+
+  const keyword = ((document.getElementById('pickerCariMenu') && document.getElementById('pickerCariMenu').value) || '')
+    .trim()
+    .toLowerCase();
+
+  const sumber = keyword
+    ? [
+        ...menuData.minuman.map(m => ({ ...m, _jenis: 'minuman' })),
+        ...menuData.jajanan.map(m => ({ ...m, _jenis: 'jajanan' }))
+      ].filter(m => m.nama.toLowerCase().includes(keyword))
+    : (pickerTabAktif === 'jajanan' ? menuData.jajanan : menuData.minuman).map(m => ({
+        ...m,
+        _jenis: pickerTabAktif
+      }));
+
+  if (sumber.length === 0) {
+    listEl.innerHTML = '<div class="empty">Menu tidak ditemukan.</div>';
+    return;
+  }
+
+  const infoAktif = getSelectedMenuInfo();
+  listEl.innerHTML = sumber.map(m => {
+    const isSelected = infoAktif && infoAktif.nama === m.nama && infoAktif.jenis === m._jenis;
+    const badge = keyword ? (m._jenis === 'minuman' ? '🥤 ' : '🍢 ') : '';
+    return `
+      <button type="button" class="picker-option${isSelected ? ' selected' : ''}" onclick="pilihMenuDariModal('${escapeHtml(m.nama)}', ${Number(m.harga) || 0}, '${m._jenis}')">
+        <span>${badge}${escapeHtml(m.nama)}</span>
+        <span class="harga">${rupiah(m.harga)}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function pilihMenuDariModal(nama, harga, jenis) {
+  const sel = document.getElementById('menuPilih');
+  const cariInput = document.getElementById('cariMenu');
+  if (cariInput) cariInput.value = '';
+
+  tabAktif = jenis === 'jajanan' ? 'jajanan' : 'minuman';
+  document.querySelectorAll('.tabs .tab').forEach((b, idx) => {
+    if (idx < 2) {
+      const isMatch = (idx === 0 && tabAktif === 'minuman') || (idx === 1 && tabAktif === 'jajanan');
+      b.classList.toggle('active', isMatch);
+    }
+  });
+
+  renderMenu();
+  if (sel) {
+    const matchOpt = Array.from(sel.options).find(o => o.value === nama);
+    if (matchOpt) {
+      sel.value = nama;
+    } else {
+      sel.innerHTML = `<option value="${escapeHtml(nama)}" data-harga="${Number(harga) || 0}" data-jenis="${tabAktif}">${escapeHtml(nama)} — ${rupiah(harga)}</option>`;
+    }
+  }
+  sinkronLabelMenuTerpilih();
+  hitungTotal();
+  tutupModalPilihMenu();
 }
 
 function getSelectedMenuInfo() {
