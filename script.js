@@ -88,7 +88,7 @@ function syncOffsetFromPeriodeWib(periodeWib) {
       (wibNow.getUTCHours() * 3600 + wibNow.getUTCMinutes() * 60 + wibNow.getUTCSeconds()) * 1000;
     const clampedJamMs = Math.min(Math.max(jamMs, 60 * 1000), DAY_MS - 60 * 1000);
     updateServerTimeOffset(serverDayStartWibMs + clampedJamMs);
-    setTanggalInputKeHariIni();
+    terapkanTanggalServerWib(periodeWib.tanggalIso);
     sinkronPeriodeSekarang(true);
     return;
   }
@@ -97,6 +97,23 @@ function syncOffsetFromPeriodeWib(periodeWib) {
   if (diffMs > DAY_MS) {
     updateServerTimeOffset(serverDayStartWibMs + 60 * 1000);
   }
+}
+
+function terapkanTanggalServerWib(tanggalIso) {
+  const match = String(tanggalIso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return;
+
+  const [, yStr, mStr, dStr] = match;
+  const serverUtcMidnightWib = Date.UTC(Number(yStr), Number(mStr) - 1, Number(dStr)) - WIB_OFFSET_MS;
+  if (getTodayIsoDateWib() !== tanggalIso) {
+    updateServerTimeOffset(serverUtcMidnightWib + 60 * 60 * 1000);
+  }
+
+  const hiddenPicker = document.getElementById('hiddenDatePicker');
+  const displayInput = document.getElementById('tglTransaksi');
+  if (hiddenPicker) hiddenPicker.value = tanggalIso;
+  if (displayInput) displayInput.value = formatIsoToDdMmYyyy(tanggalIso);
+  tanggalTerakhirWib = tanggalIso;
 }
 
 function setSaldoUI(saldoTotal, simpanCache = true) {
@@ -699,8 +716,10 @@ async function muatData(forceRefresh = false, summaryOnly = false) {
       syncOffsetFromPeriodeWib(res.periodeWib);
       const serverKey = `${res.periodeWib.tahun}-${res.periodeWib.bulan}`;
       const serverIso = res.periodeWib.tanggalIso;
-      if ((periodeAktifKey && periodeAktifKey !== serverKey) || (serverIso && tanggalTerakhirWib !== serverIso)) {
-        setTanggalInputKeHariIni();
+      if (serverIso && tanggalTerakhirWib !== serverIso) {
+        terapkanTanggalServerWib(serverIso);
+      }
+      if (periodeAktifKey && periodeAktifKey !== serverKey) {
         sinkronPeriodeSekarang(true);
       }
     }
