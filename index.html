@@ -13,6 +13,9 @@
       --border: #dce3df;
       --accent: #1f7a4c;
       --accent-hover: #175d39;
+      --warn: #eab308;
+      --warn-hover: #ca8a04;
+      --warn-text: #1a1604;
       --plus: #16a34a;
       --minus: #dc2626;
       --plus-bg: rgba(22, 163, 74, 0.14);
@@ -28,6 +31,9 @@
       --border: #2a3830;
       --accent: #22c55e;
       --accent-hover: #16a34a;
+      --warn: #facc15;
+      --warn-hover: #eab308;
+      --warn-text: #141203;
       --plus: #4ade80;
       --minus: #f87171;
       --plus-bg: rgba(34, 197, 94, 0.18);
@@ -172,6 +178,16 @@
 
     button.btn-primary:hover { background: var(--accent-hover); }
     button.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    button.btn-warning {
+      width: 100%;
+      margin-top: 10px;
+      background: var(--warn);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-hover);
+    }
+
+    button.btn-warning:hover { background: var(--warn-hover); }
 
     button.btn-secondary {
       background: var(--input-bg);
@@ -409,7 +425,7 @@
           <strong id="totalPreview">Rp 0</strong>
         </div>
 
-        <button type="button" class="btn-secondary" style="width: 100%; margin-top: 10px;" onclick="tambahKeKeranjang()">
+        <button type="button" class="btn-warning" onclick="tambahKeKeranjang()">
           + Tambah ke Keranjang
         </button>
 
@@ -458,10 +474,10 @@
     <div class="card">
       <div class="rekap-header">
         <h3>🗓️ Rekap Bulanan</h3>
-        <button id="btnToggleRekap" type="button" class="btn-outline" onclick="toggleRekap()">Sembunyikan</button>
+        <button id="btnToggleRekap" type="button" class="btn-outline" onclick="toggleRekap()">Tampilkan</button>
       </div>
 
-      <div id="rekapBody">
+      <div id="rekapBody" style="display: none;">
         <div class="rekap-selects">
           <select id="rekapBulan" onchange="muatData(true, true)"></select>
           <select id="rekapTahun" onchange="muatData(true, true)"></select>
